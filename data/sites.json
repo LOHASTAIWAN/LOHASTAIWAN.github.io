@@ -1,0 +1,774 @@
+{
+  "owner": "LOHASTAIWAN",
+  "portal_url": "https://lohastaiwan.github.io/",
+  "generated_at_utc": "2026-12-28T03:54:43Z",
+  "generated_at_taipei": "2026-12-28 11:54",
+  "editing_window_days": 14,
+  "stats": {
+    "total_scanned_repos": 18,
+    "published_sites": 16,
+    "published_repos": 14,
+    "total_html_files": 31,
+    "by_status": {
+      "editing": 7,
+      "automated": 2,
+      "completed": 7
+    },
+    "by_theme": {
+      "finance": 3,
+      "ai-tools": 5,
+      "counseling-law": 3,
+      "it-edu": 2,
+      "admission-campus": 3,
+      "general": 0
+    },
+    "by_nature": {
+      "automated-intel": 2,
+      "dashboard": 4,
+      "interactive-learning": 6,
+      "gamified-quest": 2,
+      "infrastructure": 2
+    }
+  },
+  "themes": [
+    {
+      "id": "finance",
+      "label": "財經投資與市場情報",
+      "short_label": "財經情報",
+      "index": "01",
+      "description": "買方機構視角科技供應鏈情報、固定收益壓力測試與市場反轉監控儀表板。"
+    },
+    {
+      "id": "ai-tools",
+      "label": "AI 實戰與開發工具",
+      "short_label": "AI 與工具",
+      "index": "02",
+      "description": "全球 AI Agent 案例策展、Antigravity 實戰指南、GitHub 操作手冊與互動作品總站。"
+    },
+    {
+      "id": "counseling-law",
+      "label": "法治、性平與輔導思辨",
+      "short_label": "法治輔導",
+      "index": "03",
+      "description": "青少年法治界線、青春期性平互動電子書與人際界線班級思辨教材。"
+    },
+    {
+      "id": "it-edu",
+      "label": "國中資訊科技互動闖關",
+      "short_label": "資訊闖關",
+      "index": "04",
+      "description": "對應 108 課綱的遊戲化任務平台，涵蓋雲端搜尋、數位足跡、試算表與瀏覽器實作。"
+    },
+    {
+      "id": "admission-campus",
+      "label": "升學簡章與校務系統",
+      "short_label": "升學校務",
+      "index": "05",
+      "description": "中投區免試入學比序模擬、實用技能學程簡章檢索與跨站教師驗證基礎設施。"
+    }
+  ],
+  "natures": [
+    {
+      "id": "automated-intel",
+      "label": "自動化情報站"
+    },
+    {
+      "id": "dashboard",
+      "label": "決策分析儀表板"
+    },
+    {
+      "id": "interactive-learning",
+      "label": "互動教學與電子書"
+    },
+    {
+      "id": "gamified-quest",
+      "label": "遊戲化闖關"
+    },
+    {
+      "id": "infrastructure",
+      "label": "共用平台與基礎設施"
+    }
+  ],
+  "statuses": [
+    {
+      "id": "editing",
+      "label": "編修中",
+      "description": "近 14 天內有程式碼提交或存在進行中的修訂"
+    },
+    {
+      "id": "automated",
+      "label": "每日自動運行",
+      "description": "已上線並由每日排程自動化持續更新內容"
+    },
+    {
+      "id": "completed",
+      "label": "已完成",
+      "description": "已穩定公開發佈且近期無進行中修改"
+    }
+  ],
+  "sites": [
+    {
+      "id": "daily-ai-agent-ideas",
+      "repo": "daily-ai-agent-ideas",
+      "parent_repo": null,
+      "name": "全球每日 AI Agent 實戰點子日報",
+      "summary": "每日上午 08:00 自動搜尋全球五國五業 AI Agent 真實落地案例，搭配社群熱議驗證與即插即用 System Prompt／SKILL.md 演練沙盒。",
+      "url": "https://lohastaiwan.github.io/daily-ai-agent-ideas/",
+      "repo_url": "https://github.com/LOHASTAIWAN/daily-ai-agent-ideas",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "GitHub Actions 每日排程運行・最後更新 2026-12-28",
+      "created_at": "2026-12-28T00:42:37Z",
+      "created_date": "2026-12-28",
+      "updated_at": "2026-12-28T03:44:34Z",
+      "updated_date": "2026-12-28",
+      "days_since_update": 0,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 4,
+      "latest_commit_message": "chore(automation): schedule GitHub Actions daily 08:00 Taipei cron with resilient Gemini fallback",
+      "language": "Python",
+      "has_schedule": true,
+      "workflows": [
+        "Daily Global AI Agent Ideas (08:00 Taipei)"
+      ],
+      "tags": [
+        "每日 08:00 自動更新",
+        "SKILL.md",
+        "跨國案例"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "finance-intel-agent",
+      "repo": "finance-intel-agent",
+      "parent_repo": null,
+      "name": "Buy-Side 財經戰略情報終端",
+      "summary": "美台韓科技供應鏈與總體經濟高信噪比情報系統，整合三層漏斗評分、Gemini Grounding、Google Sheets 去重庫與每日晨報。",
+      "url": "https://lohastaiwan.github.io/finance-intel-agent/",
+      "repo_url": "https://github.com/LOHASTAIWAN/finance-intel-agent",
+      "theme_id": "finance",
+      "theme_label": "財經投資與市場情報",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "GitHub Actions 每日排程運行・最後更新 2026-12-28",
+      "created_at": "2026-12-28T00:28:51Z",
+      "created_date": "2026-12-28",
+      "updated_at": "2026-12-28T00:40:27Z",
+      "updated_date": "2026-12-28",
+      "days_since_update": 0,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 2,
+      "latest_commit_message": "chore: add .gitignore and remove pycache artifacts",
+      "language": "JavaScript",
+      "has_schedule": true,
+      "workflows": [
+        "Daily Buy-Side Finance Intel Briefing"
+      ],
+      "tags": [
+        "每日自動晨報",
+        "美台韓供應鏈",
+        "總體經濟"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "us-ig-bond-dashboard",
+      "repo": "us-ig-bond-dashboard",
+      "parent_repo": null,
+      "name": "美國投資級公司債實戰配置儀表板",
+      "summary": "針對國泰證券複委託小額債打造的 $30,000 美國投資級公司債實戰配置、現金流試算與利率壓力測試儀表板。",
+      "url": "https://lohastaiwan.github.io/us-ig-bond-dashboard/",
+      "repo_url": "https://github.com/LOHASTAIWAN/us-ig-bond-dashboard",
+      "theme_id": "finance",
+      "theme_label": "財經投資與市場情報",
+      "nature_id": "dashboard",
+      "nature_label": "決策分析儀表板",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "1 天前更新・累計 1 次提交",
+      "created_at": "2026-12-26T07:13:29Z",
+      "created_date": "2026-12-26",
+      "updated_at": "2026-12-26T07:14:06Z",
+      "updated_date": "2026-12-26",
+      "days_since_update": 1,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 1,
+      "latest_commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard",
+      "language": "TypeScript",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "固定收益",
+        "壓力測試",
+        "複委託"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "teen-sexed-ebook",
+      "repo": "teen-sexed-ebook",
+      "parent_repo": null,
+      "name": "青春期談談性｜平板互動電子書與思辨教室",
+      "summary": "涵蓋 2 章 35 單元之平板互動電子書，結合 70 個 Threads 班級即時思辨主題、動態角色與零輪詢雲端同步機制。",
+      "url": "https://lohastaiwan.github.io/teen-sexed-ebook/",
+      "repo_url": "https://github.com/LOHASTAIWAN/teen-sexed-ebook",
+      "theme_id": "counseling-law",
+      "theme_label": "法治、性平與輔導思辨",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "1 天前更新・累計 12 次提交",
+      "created_at": "2026-12-19T02:32:24Z",
+      "created_date": "2026-12-19",
+      "updated_at": "2026-12-26T06:31:43Z",
+      "updated_date": "2026-12-26",
+      "days_since_update": 1,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 12,
+      "latest_commit_message": "feat(v11): mandatory login lock, strict class isolation, per-unit default-OFF Threads switches, dazzling rainbow FX + 4-way sorting, and teacher-only Google Sheets/Docs export",
+      "language": "JavaScript",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "性平教育",
+        "互動電子書",
+        "平板教學"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "youth-court-simulator",
+      "repo": "youth-court-simulator",
+      "parent_repo": null,
+      "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+      "summary": "收錄台灣未成年十大經典案例、18 歲法律界線、微型犯罪專區、動畫劇場、四象限便利貼大白板與班級即時 Threads 思辨教室。",
+      "url": "https://lohastaiwan.github.io/youth-court-simulator/",
+      "repo_url": "https://github.com/LOHASTAIWAN/youth-court-simulator",
+      "theme_id": "counseling-law",
+      "theme_label": "法治、性平與輔導思辨",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "1 天前更新・累計 38 次提交",
+      "created_at": "2026-11-30T06:40:36Z",
+      "created_date": "2026-11-30",
+      "updated_at": "2026-12-26T07:35:20Z",
+      "updated_date": "2026-12-26",
+      "days_since_update": 1,
+      "http_status": 200,
+      "html_count": 10,
+      "commit_count": 38,
+      "latest_commit_message": "feat: default-open Lesson 2 & 3 cases, fix instant per-case teacher pause sync, and enrich #12/#13 anime story visuals with mosaic protection",
+      "language": "JavaScript",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "法治教育",
+        "班級互動",
+        "多專區網站"
+      ],
+      "subpages": [
+        {
+          "title": "台灣年齡區分的適用法律與民事刑事",
+          "path": "age-law-guide.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/age-law-guide.html"
+        },
+        {
+          "title": "台灣 18 歲的界線",
+          "path": "age18.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/age18.html"
+        },
+        {
+          "title": "我們與惡的距離",
+          "path": "between-us.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/between-us.html"
+        },
+        {
+          "title": "🎬 虛擬日本動漫風格動畫劇場",
+          "path": "case-anime.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/case-anime.html"
+        },
+        {
+          "title": "微型犯罪專區（日常輕微觸法 × 心理與社會邊界）",
+          "path": "micro-crime.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/micro-crime.html"
+        },
+        {
+          "title": "Threads 班級即時輿論討論室（全版）",
+          "path": "social-full.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/social-full.html"
+        },
+        {
+          "title": "教師稽核總表（各班留言與投票含未修改原稿）",
+          "path": "teacher-records.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/teacher-records.html"
+        },
+        {
+          "title": "四象限便利貼大白板",
+          "path": "whiteboard.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/whiteboard.html"
+        },
+        {
+          "title": "楊承勳命案專題思辨",
+          "path": "yang-case.html",
+          "url": "https://lohastaiwan.github.io/youth-court-simulator/yang-case.html"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "interactive-hub--antigravity-guide",
+      "repo": "interactive-hub / antigravity-guide",
+      "parent_repo": "interactive-hub",
+      "name": "Google Antigravity 終極實戰學院",
+      "summary": "4 階段 × 16 關實戰地圖，內含 This Computer vs Remote 決策精靈、Google Drive 雙機同步藍圖、斜線指令速查與實戰測驗。",
+      "url": "https://lohastaiwan.github.io/interactive-hub/pages/antigravity-guide/",
+      "repo_url": "https://github.com/LOHASTAIWAN/interactive-hub/tree/main/pages/antigravity-guide",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "8 天前更新・累計 5 次提交",
+      "created_at": "2026-12-19T12:00:00+08:00",
+      "created_date": "2026-12-19",
+      "updated_at": "2026-12-19T12:00:00+08:00",
+      "updated_date": "2026-12-19",
+      "days_since_update": 8,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 5,
+      "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "Antigravity",
+        "雙機同步",
+        "16 關教學"
+      ],
+      "subpages": [],
+      "is_subsite": true
+    },
+    {
+      "id": "interactive-hub--antigravity-ui-encyclopedia",
+      "repo": "interactive-hub / antigravity-ui-encyclopedia",
+      "parent_repo": "interactive-hub",
+      "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+      "summary": "以明亮留白的擬真介面拆解 Antigravity 8 大核心操作區，用白話一句話解說與 4 大常見困擾速查排解。",
+      "url": "https://lohastaiwan.github.io/interactive-hub/pages/antigravity-ui-encyclopedia/",
+      "repo_url": "https://github.com/LOHASTAIWAN/interactive-hub/tree/main/pages/antigravity-ui-encyclopedia",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "8 天前更新・累計 5 次提交",
+      "created_at": "2026-12-19T12:00:00+08:00",
+      "created_date": "2026-12-19",
+      "updated_at": "2026-12-19T12:00:00+08:00",
+      "updated_date": "2026-12-19",
+      "days_since_update": 8,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 5,
+      "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "Antigravity",
+        "擬真導覽",
+        "入門指南"
+      ],
+      "subpages": [],
+      "is_subsite": true
+    },
+    {
+      "id": "interactive-hub",
+      "repo": "interactive-hub",
+      "parent_repo": null,
+      "name": "互動網頁總站（Interactive Hub）",
+      "summary": "收錄由 Antigravity /網頁 工作流所建立的獨立單頁互動作品收藏站，支援深淺主題與卡片檢索。",
+      "url": "https://lohastaiwan.github.io/interactive-hub/",
+      "repo_url": "https://github.com/LOHASTAIWAN/interactive-hub",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "infrastructure",
+      "nature_label": "共用平台與基礎設施",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "8 天前更新・累計 5 次提交",
+      "created_at": "2026-12-05T05:33:33Z",
+      "created_date": "2026-12-05",
+      "updated_at": "2026-12-19T05:46:12Z",
+      "updated_date": "2026-12-19",
+      "days_since_update": 8,
+      "http_status": 200,
+      "html_count": 4,
+      "commit_count": 5,
+      "latest_commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "作品子站",
+        "Antigravity /網頁",
+        "共用總站"
+      ],
+      "subpages": [
+        {
+          "title": "互動網頁總站使用指南（範例頁）",
+          "path": "pages/welcome-demo/index.html",
+          "url": "https://lohastaiwan.github.io/interactive-hub/pages/welcome-demo/"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "cloud-search-quest",
+      "repo": "cloud-search-quest",
+      "parent_repo": null,
+      "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+      "summary": "對應 108 課綱國中資訊科技，整合雲端運算與網路搜尋主線，以及「數位足跡神盾」與「試算表特工隊」共三大實戰闖關網。",
+      "url": "https://lohastaiwan.github.io/cloud-search-quest/",
+      "repo_url": "https://github.com/LOHASTAIWAN/cloud-search-quest",
+      "theme_id": "it-edu",
+      "theme_label": "國中資訊科技互動闖關",
+      "nature_id": "gamified-quest",
+      "nature_label": "遊戲化闖關",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "12 天前更新・累計 28 次提交",
+      "created_at": "2026-11-04T01:04:30Z",
+      "created_date": "2026-11-04",
+      "updated_at": "2026-12-16T01:06:30Z",
+      "updated_date": "2026-12-16",
+      "days_since_update": 12,
+      "http_status": 200,
+      "html_count": 3,
+      "commit_count": 28,
+      "latest_commit_message": "feat: v1.1 remove guest mode, default to fresh milk-tea theme, add difficulty-scaled ribbons/hearts celebration",
+      "language": "JavaScript",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "108 課綱",
+        "資訊科技",
+        "三合一關卡"
+      ],
+      "subpages": [
+        {
+          "title": "數位足跡與雲端神盾挑戰賽",
+          "path": "digital-footprint-quest.html",
+          "url": "https://lohastaiwan.github.io/cloud-search-quest/digital-footprint-quest.html"
+        },
+        {
+          "title": "SheetMaster 試算表與圖表特工隊",
+          "path": "sheets-quest.html",
+          "url": "https://lohastaiwan.github.io/cloud-search-quest/sheets-quest.html"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "cyhs-teacher-auth",
+      "repo": "cyhs-teacher-auth",
+      "parent_repo": null,
+      "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+      "summary": "供長億高中國中部所有 GitHub Pages 教學網頁串接的共用教師驗證模組，集中管理 SHA-256 雜湊與跨站單一登入。",
+      "url": "https://lohastaiwan.github.io/cyhs-teacher-auth/",
+      "repo_url": "https://github.com/LOHASTAIWAN/cyhs-teacher-auth",
+      "theme_id": "admission-campus",
+      "theme_label": "升學簡章與校務系統",
+      "nature_id": "infrastructure",
+      "nature_label": "共用平台與基礎設施",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 1 次提交",
+      "created_at": "2026-12-02T02:14:33Z",
+      "created_date": "2026-12-02",
+      "updated_at": "2026-12-02T02:15:34Z",
+      "updated_date": "2026-12-02",
+      "days_since_update": 26,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 1,
+      "latest_commit_message": "feat: publish shared CYHS teacher SHA-256 auth and SSO module",
+      "language": "JavaScript",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "教師驗證",
+        "跨站 SSO",
+        "共用模組"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "github-interactive-guide",
+      "repo": "github-interactive-guide",
+      "parent_repo": null,
+      "name": "GitHub 完整操作與 Git 實戰互動指南",
+      "summary": "系統化解析 Repo、Commit、Branch、PR 與 GitHub Pages 公開發佈實戰步驟的互動式學習手冊。",
+      "url": "https://lohastaiwan.github.io/github-interactive-guide/",
+      "repo_url": "https://github.com/LOHASTAIWAN/github-interactive-guide",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 1 次提交",
+      "created_at": "2026-11-30T05:23:22Z",
+      "created_date": "2026-11-30",
+      "updated_at": "2026-11-30T05:28:51Z",
+      "updated_date": "2026-11-30",
+      "days_since_update": 27,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 1,
+      "latest_commit_message": "Add interactive GitHub & Git guide with live publish walkthrough",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "Git / GitHub",
+        "公開發佈",
+        "互動手冊"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "ai-market-reversal-radar",
+      "repo": "ai-market-reversal-radar",
+      "parent_repo": null,
+      "name": "AI 市場反轉與結構監控儀表板",
+      "summary": "模組 0–6 敘事轉折監控系統，以現金流、庫存與信用利差追蹤市場反轉訊號，聯動五段式部位與現金水位決策引擎。",
+      "url": "https://lohastaiwan.github.io/ai-market-reversal-radar/",
+      "repo_url": "https://github.com/LOHASTAIWAN/ai-market-reversal-radar",
+      "theme_id": "finance",
+      "theme_label": "財經投資與市場情報",
+      "nature_id": "dashboard",
+      "nature_label": "決策分析儀表板",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 1 次提交",
+      "created_at": "2026-11-30T08:13:17Z",
+      "created_date": "2026-11-30",
+      "updated_at": "2026-11-30T08:14:06Z",
+      "updated_date": "2026-11-30",
+      "days_since_update": 27,
+      "http_status": 200,
+      "html_count": 2,
+      "commit_count": 1,
+      "latest_commit_message": "Publish AI Market Reversal Radar dashboard (modules 0-6) with GitHub Pages entry",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "景氣循環",
+        "信用利差",
+        "部位決策"
+      ],
+      "subpages": [
+        {
+          "title": "AI 市場反轉與結構監控儀表板 | AI Market Reversal Radar",
+          "path": "ai-market-radar.html",
+          "url": "https://lohastaiwan.github.io/ai-market-reversal-radar/ai-market-radar.html"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "counseling-boundary-sim",
+      "repo": "counseling-boundary-sim",
+      "parent_repo": null,
+      "name": "心界線練習室｜人際界線與同儕衝突模擬",
+      "summary": "專為國中輔導活動設計的情境對話模擬器，引導學生辨識人際紅線、練習正向溝通與同儕衝突化解策略。",
+      "url": "https://lohastaiwan.github.io/counseling-boundary-sim/",
+      "repo_url": "https://github.com/LOHASTAIWAN/counseling-boundary-sim",
+      "theme_id": "counseling-law",
+      "theme_label": "法治、性平與輔導思辨",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 2 次提交",
+      "created_at": "2026-11-13T02:20:05Z",
+      "created_date": "2026-11-13",
+      "updated_at": "2026-11-13T02:19:30Z",
+      "updated_date": "2026-11-13",
+      "days_since_update": 45,
+      "http_status": 200,
+      "html_count": 2,
+      "commit_count": 2,
+      "latest_commit_message": "feat: add standalone boundary simulation page (boundary-sim.html)",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "國中輔導",
+        "情境模擬",
+        "人際界線"
+      ],
+      "subpages": [
+        {
+          "title": "人際界線與同儕衝突模擬對話",
+          "path": "boundary-sim.html",
+          "url": "https://lohastaiwan.github.io/counseling-boundary-sim/boundary-sim.html"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "chotou-psp-115",
+      "repo": "chotou-psp-115",
+      "parent_repo": null,
+      "name": "115 學年度中投區實用技能學程招生簡章 DocuSheet",
+      "summary": "彙整中投區各高級中等學校實用技能學程招生科別、名額與選填導引的互動式簡章檢索分析表。",
+      "url": "https://lohastaiwan.github.io/chotou-psp-115/",
+      "repo_url": "https://github.com/LOHASTAIWAN/chotou-psp-115",
+      "theme_id": "admission-campus",
+      "theme_label": "升學簡章與校務系統",
+      "nature_id": "dashboard",
+      "nature_label": "決策分析儀表板",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 1 次提交",
+      "created_at": "2026-11-13T02:27:24Z",
+      "created_date": "2026-11-13",
+      "updated_at": "2026-11-13T02:27:32Z",
+      "updated_date": "2026-11-13",
+      "days_since_update": 45,
+      "http_status": 200,
+      "html_count": 2,
+      "commit_count": 1,
+      "latest_commit_message": "feat: 115學年度中投區實用技能學程招生簡章DocuSheet完整彙編與水電科專題發布",
+      "language": "Python",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "115 學年度",
+        "實用技能學程",
+        "招生簡章"
+      ],
+      "subpages": [
+        {
+          "title": "115學年度 中投區實用技能學程 招生簡章與水電科完整分析 Docu-Sheet",
+          "path": "115學年度_中投區實用技能學程_招生簡章完整彙整分析表.html",
+          "url": "https://lohastaiwan.github.io/chotou-psp-115/115%E5%AD%B8%E5%B9%B4%E5%BA%A6_%E4%B8%AD%E6%8A%95%E5%8D%80%E5%AF%A6%E7%94%A8%E6%8A%80%E8%83%BD%E5%AD%B8%E7%A8%8B_%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0%E5%AE%8C%E6%95%B4%E5%BD%99%E6%95%B4%E5%88%86%E6%9E%90%E8%A1%A8.html"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "chotou-admission-simulator",
+      "repo": "chotou-admission-simulator",
+      "parent_repo": null,
+      "name": "116 學年度中投區免試入學｜超額比序模擬平台",
+      "summary": "國三志願選填超額比序流程圖互動模擬器，協助親師生直觀演練積分計算、志願序策略與電腦分發規則。",
+      "url": "https://lohastaiwan.github.io/chotou-admission-simulator/",
+      "repo_url": "https://github.com/LOHASTAIWAN/chotou-admission-simulator",
+      "theme_id": "admission-campus",
+      "theme_label": "升學簡章與校務系統",
+      "nature_id": "dashboard",
+      "nature_label": "決策分析儀表板",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 18 次提交",
+      "created_at": "2026-10-27T01:54:24Z",
+      "created_date": "2026-10-27",
+      "updated_at": "2026-11-07T05:12:17Z",
+      "updated_date": "2026-11-07",
+      "days_since_update": 50,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 18,
+      "latest_commit_message": "fix(app): 修復 setup 函式未宣告 tsaiStrategyGuide 與 appVersionInfo 變數導致 Vue 掛載渲染崩潰之問題",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "116 學年度",
+        "中投區免試",
+        "志願選填"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "chrome-tech-agent-game",
+      "repo": "chrome-tech-agent-game",
+      "parent_repo": null,
+      "name": "Chrome 瀏覽器與雲端科技特務｜20 關極限闖關",
+      "summary": "從基礎分頁快捷鍵到雲端進階應用，透過 20 道遊戲化特務任務訓練學生的瀏覽器操作與數位素養。",
+      "url": "https://lohastaiwan.github.io/chrome-tech-agent-game/",
+      "repo_url": "https://github.com/LOHASTAIWAN/chrome-tech-agent-game",
+      "theme_id": "it-edu",
+      "theme_label": "國中資訊科技互動闖關",
+      "nature_id": "gamified-quest",
+      "nature_label": "遊戲化闖關",
+      "status_id": "completed",
+      "status_label": "已完成",
+      "status_reason": "已穩定上線・累計 1 次提交",
+      "created_at": "2026-10-29T04:42:07Z",
+      "created_date": "2026-10-29",
+      "updated_at": "2026-10-29T04:37:47Z",
+      "updated_date": "2026-10-29",
+      "days_since_update": 59,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 1,
+      "latest_commit_message": "feat: initialize chrome tech agent 20-levels interactive game with Google Sites and GitHub Pages support",
+      "language": "HTML",
+      "has_schedule": false,
+      "workflows": [],
+      "tags": [
+        "20 關闖關",
+        "數位素養",
+        "Chrome 技巧"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    }
+  ],
+  "excluded_repos": [
+    {
+      "repo": "LOHASTAIWAN.github.io",
+      "reason": "總站本身（不重複列出）"
+    },
+    {
+      "repo": "ai-market-radar",
+      "reason": "尚未啟用 GitHub Pages 或公開網頁網址"
+    },
+    {
+      "repo": "yt-dlp",
+      "reason": "第三方 Fork 專案"
+    },
+    {
+      "repo": "metube",
+      "reason": "第三方 Fork 專案"
+    }
+  ]
+}

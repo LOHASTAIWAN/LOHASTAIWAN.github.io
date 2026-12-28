@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOHASTAIWAN｜數位作品與公開網頁總覽</title>
+  <meta name="description" content="每日自動掃描 LOHASTAIWAN 所有 GitHub 專案，彙整已公開發佈之 HTML 網站，依主題、性質、編修狀態與建立更新日期分類呈現。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1816'/%3E%3Crect x='11' y='11' width='10' height='10' rx='2' fill='%23b83f25' transform='rotate(45 16 16)'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lohas_portal_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./" aria-label="LOHASTAIWAN 數位作品總覽首頁">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">LOHASTAIWAN</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-sub">WEB ARCHIVE</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="sync-meta" id="sync-meta" title="每日由 GitHub Actions 自動掃描更新">
+          <span class="sync-label">最後同步</span>
+          <time class="mono" id="last-sync-time">載入中…</time>
+        </div>
+        <a class="icon-link" href="https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/actions" target="_blank" rel="noopener noreferrer" title="檢視每日排程執行紀錄">
+          排程紀錄
+        </a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切換深淺色主題" title="切換深淺色主題">
+          <span class="theme-toggle-label" id="theme-toggle-label">深色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Editorial Masthead -->
+    <section class="masthead" aria-labelledby="page-title">
+      <div class="masthead-copy">
+        <p class="eyebrow mono">AUTOMATED PORTFOLIO INDEX &middot; DAILY 08:30 TAIPEI</p>
+        <h1 id="page-title" class="masthead-title">數位作品與公開網頁總覽</h1>
+        <p class="masthead-lead">
+          每日自動檢視所有專案倉庫，收錄具備 HTML 並已公開發佈之線上網站，依<strong>主題領域</strong>、<strong>網站性質</strong>與<strong>已完成／編修中狀態</strong>清晰歸檔，便於一眼掌握全站脈絡與更新節奏。
+        </p>
+      </div>
+
+      <div class="stat-ledger" role="group" aria-label="網站狀態統計篩選">
+        <button type="button" class="ledger-item is-active" data-status-filter="all" id="stat-btn-all">
+          <span class="ledger-value mono" id="stat-total">--</span>
+          <span class="ledger-label">公開網站總數</span>
+          <span class="ledger-sub mono" id="stat-html-count">-- 份 HTML</span>
+        </button>
+        <button type="button" class="ledger-item" data-status-filter="editing" id="stat-btn-editing">
+          <span class="ledger-value mono is-editing" id="stat-editing">--</span>
+          <span class="ledger-label">近期編修中</span>
+          <span class="ledger-sub">近 14 日內更新</span>
+        </button>
+        <button type="button" class="ledger-item" data-status-filter="automated" id="stat-btn-automated">
+          <span class="ledger-value mono is-automated" id="stat-automated">--</span>
+          <span class="ledger-label">每日自動運行</span>
+          <span class="ledger-sub">排程定時產出</span>
+        </button>
+        <button type="button" class="ledger-item" data-status-filter="completed" id="stat-btn-completed">
+          <span class="ledger-value mono is-completed" id="stat-completed">--</span>
+          <span class="ledger-label">已穩定完成</span>
+          <span class="ledger-sub">公開線上服務中</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Precision Filter Bar -->
+    <section class="controls-panel" aria-label="篩選與排序工具列">
+      <div class="controls-top">
+        <div class="theme-tabs" id="theme-tabs" role="tablist" aria-label="依主題分類"></div>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+            <path d="M13.6 13.6L17.2 17.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋網站名稱、專案代號、標籤或子頁面… (按 / )"
+            autocomplete="off"
+          />
+          <button type="button" class="search-clear" id="search-clear" aria-label="清除搜尋" hidden>&times;</button>
+        </div>
+      </div>
+
+      <div class="controls-bottom">
+        <div class="filter-group">
+          <label class="filter-label" for="nature-select">性質</label>
+          <select id="nature-select" class="select-control">
+            <option value="all">全部性質</option>
+          </select>
+
+          <label class="filter-label" for="status-select">狀態</label>
+          <select id="status-select" class="select-control">
+            <option value="all">全部狀態</option>
+            <option value="editing">近期編修中</option>
+            <option value="automated">每日自動運行</option>
+            <option value="completed">已穩定完成</option>
+          </select>
+
+          <label class="filter-label" for="sort-select">排序</label>
+          <select id="sort-select" class="select-control">
+            <option value="updated_desc">最近更新優先</option>
+            <option value="created_desc">最新建立優先</option>
+            <option value="created_asc">最早建立優先</option>
+            <option value="commits_desc">提交次數最多</option>
+            <option value="name_asc">網站名稱排序</option>
+          </select>
+        </div>
+
+        <div class="view-controls">
+          <label class="group-toggle" id="group-toggle-wrap">
+            <input type="checkbox" id="group-by-theme" checked />
+            <span>依主題分組</span>
+          </label>
+          <div class="segmented" role="group" aria-label="切換檢視模式">
+            <button type="button" class="segmented-btn is-active" id="view-gallery-btn" data-view="gallery">策展卡片</button>
+            <button type="button" class="segmented-btn" id="view-table-btn" data-view="table">盤點總表</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="active-bar" id="active-bar">
+        <span class="result-summary" id="result-summary">正在讀取公開網站清單…</span>
+        <button type="button" class="reset-btn" id="reset-filters" hidden>重設所有篩選</button>
+      </div>
+    </section>
+
+    <!-- Main Dynamic Content -->
+    <section id="content-root" class="content-root" aria-live="polite">
+      <div class="loading-state">正在同步專案清單…</div>
+    </section>
+
+    <!-- Audit Transparency Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-title">自動化盤點與分類規則</p>
+          <p class="footer-text">
+            每日上午 <span class="mono">08:30 (Asia/Taipei)</span> 由 GitHub Actions 自動掃描 <a href="https://github.com/LOHASTAIWAN" target="_blank" rel="noopener noreferrer">LOHASTAIWAN</a> 帳號下所有公開專案，即時檢測 HTML 頁面與 <span class="mono">HTTP 200</span> 線上狀態，並依據排程工作流與近 14 日提交紀錄自動判別「每日自動運行」、「近期編修中」與「已穩定完成」。
+          </p>
+        </div>
+        <div class="footer-right">
+          <details class="excluded-details" id="excluded-details">
+            <summary id="excluded-summary">檢視未列入之倉庫（Fork / 尚未發佈網頁）</summary>
+            <ul class="excluded-list" id="excluded-list"></ul>
+          </details>
+          <p class="footer-meta mono" id="footer-meta"></p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

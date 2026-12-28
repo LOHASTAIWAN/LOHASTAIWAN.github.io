@@ -1,0 +1,793 @@
+#!/usr/bin/env python3
+"""
+LOHASTAIWAN Published HTML Sites Auto-Scanner & Classifier.
+
+Scans all GitHub repositories owned by LOHASTAIWAN, identifies every project
+with HTML content and a publicly published URL (GitHub Pages or verified live
+homepage), extracts titles, creation/update dates, commit activity, sub-pages,
+and classifies each site by Theme, Nature, and Development Status.
+
+Outputs:
+  - data/sites.json  (consumed by the frontend portal)
+  - README.md        (auto-generated Markdown directory table)
+
+Zero external dependencies (Python 3.10+ standard library only).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+OWNER = os.environ.get("SCAN_OWNER", "LOHASTAIWAN")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+OVERRIDES_PATH = DATA_DIR / "overrides.json"
+OUTPUT_JSON_PATH = DATA_DIR / "sites.json"
+README_PATH = ROOT_DIR / "README.md"
+
+TAIPEI_TZ = timezone(timedelta(hours=8))
+
+THEMES = [
+    {
+        "id": "finance",
+        "label": "財經投資與市場情報",
+        "short_label": "財經情報",
+        "index": "01",
+        "description": "買方機構視角科技供應鏈情報、固定收益壓力測試與市場反轉監控儀表板。",
+    },
+    {
+        "id": "ai-tools",
+        "label": "AI 實戰與開發工具",
+        "short_label": "AI 與工具",
+        "index": "02",
+        "description": "全球 AI Agent 案例策展、Antigravity 實戰指南、GitHub 操作手冊與互動作品總站。",
+    },
+    {
+        "id": "counseling-law",
+        "label": "法治、性平與輔導思辨",
+        "short_label": "法治輔導",
+        "index": "03",
+        "description": "青少年法治界線、青春期性平互動電子書與人際界線班級思辨教材。",
+    },
+    {
+        "id": "it-edu",
+        "label": "國中資訊科技互動闖關",
+        "short_label": "資訊闖關",
+        "index": "04",
+        "description": "對應 108 課綱的遊戲化任務平台，涵蓋雲端搜尋、數位足跡、試算表與瀏覽器實作。",
+    },
+    {
+        "id": "admission-campus",
+        "label": "升學簡章與校務系統",
+        "short_label": "升學校務",
+        "index": "05",
+        "description": "中投區免試入學比序模擬、實用技能學程簡章檢索與跨站教師驗證基礎設施。",
+    },
+    {
+        "id": "general",
+        "label": "其他數位作品",
+        "short_label": "其他作品",
+        "index": "06",
+        "description": "最新上線或跨領域之公開互動 HTML 專案。",
+    },
+]
+
+NATURES = [
+    {"id": "automated-intel", "label": "自動化情報站"},
+    {"id": "dashboard", "label": "決策分析儀表板"},
+    {"id": "interactive-learning", "label": "互動教學與電子書"},
+    {"id": "gamified-quest", "label": "遊戲化闖關"},
+    {"id": "infrastructure", "label": "共用平台與基礎設施"},
+]
+
+STATUSES = [
+    {"id": "editing", "label": "編修中", "description": "近 14 天內有程式碼提交或存在進行中的修訂"},
+    {"id": "automated", "label": "每日自動運行", "description": "已上線並由每日排程自動化持續更新內容"},
+    {"id": "completed", "label": "已完成", "description": "已穩定公開發佈且近期無進行中修改"},
+]
+
+THEME_KEYWORDS: list[tuple[str, list[str]]] = [
+    ("finance", ["finance", "bond", "market", "stock", "invest", "macro", "radar", "財經", "公司債", "投資", "市場", "供應鏈", "buy-side"]),
+    ("counseling-law", ["court", "law", "sexed", "counseling", "boundary", "法治", "犯罪", "青春期", "輔導", "界線", "性平"]),
+    ("it-edu", ["quest", "chrome", "game", "資訊科技", "108", "闖關", "試算表", "數位足跡", "特務"]),
+    ("admission-campus", ["chotou", "admission", "psp", "cyhs", "teacher-auth", "免試", "簡章", "學程", "升學", "長億", "教師驗證"]),
+    ("ai-tools", ["ai", "agent", "antigravity", "github", "interactive-hub", "prompt", "skill", "git", "工具"]),
+]
+
+NATURE_KEYWORDS: list[tuple[str, list[str]]] = [
+    ("gamified-quest", ["quest", "game", "闖關", "特務", "挑戰賽", "大作戰"]),
+    ("infrastructure", ["auth", "sso", "hub", "總站", "驗證中心", "共用模組"]),
+    ("dashboard", ["dashboard", "radar", "simulator", "docusheet", "儀表板", "監控", "簡章", "壓力測試", "比序"]),
+    ("interactive-learning", ["ebook", "guide", "encyclopedia", "sim", "電子書", "指南", "學院", "教學", "思辨", "模擬", "法治"]),
+]
+
+IGNORE_HTML_PREFIXES = ("node_modules/", ".git/", "vendor/", "templates/", "test/", "tests/", "__pycache__/")
+IGNORE_SUBPAGE_NAMES = {"index.html", "404.html", "offline.html"}
+
+
+def has_gh_cli() -> bool:
+    return shutil.which("gh") is not None
+
+
+def get_token() -> str:
+    return os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+
+
+def github_api(path: str, *, include_headers: bool = False) -> tuple[Any, dict[str, str]]:
+    """Call GitHub REST API using token (Actions) or gh CLI (Antigravity VM)."""
+    clean_path = path.lstrip("/")
+    token = get_token()
+
+    if token or not has_gh_cli():
+        url = f"https://api.github.com/{clean_path}"
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "LOHASTAIWAN-Site-Scanner/1.0",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+            return json.loads(body), resp_headers
+
+    cmd = ["gh", "api", clean_path]
+    if include_headers:
+        cmd.append("-i")
+    raw = subprocess.check_output(cmd, stderr=subprocess.DEVNULL).decode("utf-8", errors="replace")
+    if not include_headers:
+        return json.loads(raw), {}
+
+    # Split HTTP header block and JSON body
+    sep = "\r\n\r\n" if "\r\n\r\n" in raw else "\n\n"
+    head, _, body = raw.partition(sep)
+    # Handle possible multiple header blocks (e.g., 100 Continue / redirects)
+    while body.startswith("HTTP/"):
+        head, _, body = body.partition(sep)
+    hdrs: dict[str, str] = {}
+    for line in head.splitlines()[1:]:
+        if ":" in line:
+            k, v = line.split(":", 1)
+            hdrs[k.strip().lower()] = v.strip()
+    return json.loads(body), hdrs
+
+
+def fetch_all_repos(owner: str) -> list[dict[str, Any]]:
+    repos: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        batch, _ = github_api(f"users/{owner}/repos?per_page=100&type=owner&sort=pushed&page={page}")
+        if not isinstance(batch, list) or not batch:
+            break
+        repos.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    return repos
+
+
+def fetch_html_files(owner: str, repo: str, branch: str) -> list[str]:
+    if not branch:
+        return []
+    try:
+        tree, _ = github_api(f"repos/{owner}/{repo}/git/trees/{urllib.parse.quote(branch)}?recursive=1")
+    except Exception:
+        return []
+    paths: list[str] = []
+    for item in tree.get("tree", []):
+        if item.get("type") != "blob":
+            continue
+        p = item.get("path", "")
+        if not p.lower().endswith(".html"):
+            continue
+        if any(p.startswith(prefix) for prefix in IGNORE_HTML_PREFIXES):
+            continue
+        paths.append(p)
+    return sorted(paths)
+
+
+def fetch_repo_file_text(owner: str, repo: str, file_path: str) -> str:
+    encoded = urllib.parse.quote(file_path, safe="/")
+    data, _ = github_api(f"repos/{owner}/{repo}/contents/{encoded}")
+    content = data.get("content", "")
+    if not content:
+        return ""
+    return base64.b64decode(content).decode("utf-8", errors="replace")
+
+
+def extract_html_meta(html_text: str) -> tuple[str, str]:
+    title = ""
+    description = ""
+    m_title = re.search(r"<title[^>]*>(.*?)</title>", html_text, re.S | re.I)
+    if m_title:
+        title = html.unescape(re.sub(r"\s+", " ", m_title.group(1))).strip()
+    m_desc = re.search(
+        r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']',
+        html_text,
+        re.S | re.I,
+    )
+    if not m_desc:
+        m_desc = re.search(
+            r'<meta[^>]+content=["\'](.*?)["\'][^>]+name=["\']description["\']',
+            html_text,
+            re.S | re.I,
+        )
+    if m_desc:
+        description = html.unescape(re.sub(r"\s+", " ", m_desc.group(1))).strip()
+    return title, description
+
+
+def probe_live_url(url: str) -> dict[str, Any]:
+    """Verify public URL returns HTTP 200 HTML and extract live title/description."""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; LOHASTAIWAN-Site-Scanner/1.0)",
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            status = getattr(resp, "status", 200)
+            content_type = resp.headers.get("Content-Type", "")
+            raw = resp.read(65536).decode("utf-8", errors="replace")
+            title, desc = extract_html_meta(raw)
+            return {
+                "ok": 200 <= status < 400 and ("html" in content_type.lower() or "<html" in raw.lower() or "<!doctype html" in raw.lower()),
+                "status": status,
+                "final_url": resp.geturl(),
+                "title": title,
+                "description": desc,
+            }
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "status": e.code, "final_url": url, "title": "", "description": ""}
+    except Exception:
+        return {"ok": False, "status": 0, "final_url": url, "title": "", "description": ""}
+
+
+def fetch_commit_stats(owner: str, repo: str, branch: str) -> dict[str, Any]:
+    if not branch:
+        return {"count": 0, "latest_message": "", "latest_date": "", "recent_14d_commits": 0}
+    try:
+        commits, hdrs = github_api(f"repos/{owner}/{repo}/commits?sha={urllib.parse.quote(branch)}&per_page=1", include_headers=True)
+        link = hdrs.get("link", "")
+        m = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link)
+        total_count = int(m.group(1)) if m else len(commits)
+    except Exception:
+        commits = []
+        total_count = 0
+
+    latest_message = ""
+    latest_date = ""
+    if commits and isinstance(commits, list):
+        c0 = commits[0]
+        latest_message = (c0.get("commit", {}).get("message") or "").splitlines()[0].strip()
+        latest_date = c0.get("commit", {}).get("committer", {}).get("date") or ""
+
+    return {
+        "count": total_count,
+        "latest_message": latest_message,
+        "latest_date": latest_date,
+    }
+
+
+def fetch_workflow_automation(owner: str, repo: str) -> dict[str, Any]:
+    """Detect whether repo has a scheduled (daily/cron) GitHub Actions workflow."""
+    try:
+        wf_data, _ = github_api(f"repos/{owner}/{repo}/actions/workflows")
+    except Exception:
+        return {"has_schedule": False, "workflow_names": []}
+
+    names: list[str] = []
+    has_schedule = False
+    for wf in wf_data.get("workflows", []):
+        if wf.get("state") != "active":
+            continue
+        wf_path = wf.get("path", "")
+        wf_name = wf.get("name", "")
+        if wf_path.startswith("dynamic/"):
+            continue
+        names.append(wf_name)
+        if wf_path.startswith(".github/workflows/"):
+            try:
+                yml_text = fetch_repo_file_text(owner, repo, wf_path)
+                if re.search(r"^\s*schedule\s*:", yml_text, re.M) and re.search(r"cron\s*:", yml_text):
+                    has_schedule = True
+            except Exception:
+                pass
+    return {"has_schedule": has_schedule, "workflow_names": names}
+
+
+def fetch_open_pr_count(owner: str, repo: str) -> int:
+    try:
+        prs, _ = github_api(f"repos/{owner}/{repo}/pulls?state=open&per_page=10")
+        return len(prs) if isinstance(prs, list) else 0
+    except Exception:
+        return 0
+
+
+def is_garbled(text: str) -> bool:
+    if not text:
+        return True
+    return bool(re.search(r"\?{4,}", text))
+
+
+def clean_title(raw_title: str, fallback_slug: str) -> str:
+    if not raw_title or is_garbled(raw_title):
+        return fallback_slug
+    # Strip noisy leading emojis only when keeping clean typographic heading
+    cleaned = raw_title.strip()
+    cleaned = re.sub(r"\s*\|\s*LOHASTAIWAN/[\w.-]+$", "", cleaned)
+    return cleaned
+
+
+def iso_to_taipei_date(iso_str: str) -> str:
+    if not iso_str:
+        return ""
+    dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00")).astimezone(TAIPEI_TZ)
+    return dt.strftime("%Y-%m-%d")
+
+
+def iso_to_dt(iso_str: str) -> datetime | None:
+    if not iso_str:
+        return None
+    return datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+
+
+def classify_theme(text_blob: str) -> str:
+    low = text_blob.lower()
+    for theme_id, kws in THEME_KEYWORDS:
+        if any(kw in low for kw in kws):
+            return theme_id
+    return "general"
+
+
+def classify_nature(text_blob: str, has_schedule: bool) -> str:
+    if has_schedule:
+        return "automated-intel"
+    low = text_blob.lower()
+    for nature_id, kws in NATURE_KEYWORDS:
+        if any(kw in low for kw in kws):
+            return nature_id
+    return "interactive-learning"
+
+
+def compute_status(
+    *,
+    now_utc: datetime,
+    pushed_iso: str,
+    has_schedule: bool,
+    open_prs: int,
+    commit_count: int,
+    latest_commit_msg: str,
+    editing_window_days: int,
+    override_status: str | None = None,
+) -> tuple[str, str, int]:
+    pushed_dt = iso_to_dt(pushed_iso) or now_utc
+    days_ago = max(0, (now_utc - pushed_dt).days)
+    updated_tpe = iso_to_taipei_date(pushed_iso)
+
+    if override_status in ("editing", "automated", "completed"):
+        if override_status == "automated":
+            return "automated", f"每日排程自動更新・最後更新 {updated_tpe}", days_ago
+        if override_status == "editing":
+            return "editing", f"手動標記編修中・最後更新 {updated_tpe}", days_ago
+        return "completed", f"已穩定完成・最後更新 {updated_tpe}", days_ago
+
+    if has_schedule:
+        return "automated", f"GitHub Actions 每日排程運行・最後更新 {updated_tpe}", days_ago
+
+    wip_hint = bool(re.search(r"\b(wip|draft|todo|temp)\b", latest_commit_msg or "", re.I))
+    if open_prs > 0:
+        return "editing", f"有 {open_prs} 個待合併 PR・最後更新 {updated_tpe}", days_ago
+
+    if wip_hint or days_ago <= editing_window_days:
+        rel = "今天剛更新" if days_ago == 0 else f"{days_ago} 天前更新"
+        return "editing", f"{rel}・累計 {commit_count} 次提交", days_ago
+
+    return "completed", f"已穩定上線・累計 {commit_count} 次提交", days_ago
+
+
+def build_subpages(owner: str, repo: str, base_url: str, html_files: list[str], main_title: str) -> list[dict[str, str]]:
+    """Extract navigable sibling HTML subpages for multi-page repositories."""
+    subpages: list[dict[str, str]] = []
+    # Root-level sibling html files (skip index.html and exact duplicate mirrors)
+    candidates = [p for p in html_files if "/" not in p and p not in IGNORE_SUBPAGE_NAMES]
+    for path in candidates:
+        sub_url = base_url.rstrip("/") + "/" + urllib.parse.quote(path)
+        title = path
+        try:
+            content = fetch_repo_file_text(owner, repo, path)
+            extracted_title, _ = extract_html_meta(content)
+            if extracted_title:
+                # Trim common suffix after full-width pipe if redundant with main title
+                short_t = extracted_title.split("｜")[0].strip() if "｜" in extracted_title else extracted_title
+                title = short_t if len(short_t) >= 4 else extracted_title
+        except Exception:
+            pass
+        # Avoid listing a raw backup file if its title is identical to index.html and name looks like a single mirror
+        if len(candidates) == 1 and title.strip() == main_title.strip():
+            continue
+        subpages.append({"title": title, "path": path, "url": sub_url})
+    return subpages
+
+
+def load_overrides() -> dict[str, Any]:
+    if OVERRIDES_PATH.exists():
+        return json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
+    return {"editing_window_days": 14, "exclude_repos": [], "promote_interactive_hub_slugs": [], "overrides": {}}
+
+
+def scan_all_sites(owner: str) -> dict[str, Any]:
+    cfg = load_overrides()
+    editing_window = int(cfg.get("editing_window_days", 14))
+    exclude_repos = set(cfg.get("exclude_repos", []))
+    promote_slugs = set(cfg.get("promote_interactive_hub_slugs", []))
+    overrides: dict[str, dict[str, Any]] = cfg.get("overrides", {})
+
+    now_utc = datetime.now(timezone.utc)
+    now_tpe = now_utc.astimezone(TAIPEI_TZ)
+
+    repos = fetch_all_repos(owner)
+    sites: list[dict[str, Any]] = []
+    excluded: list[dict[str, str]] = []
+
+    theme_map = {t["id"]: t["label"] for t in THEMES}
+    nature_map = {n["id"]: n["label"] for n in NATURES}
+    status_map = {s["id"]: s["label"] for s in STATUSES}
+
+    for r in repos:
+        name = r.get("name", "")
+        if name in exclude_repos:
+            excluded.append({"repo": name, "reason": "總站本身（不重複列出）"})
+            continue
+        if r.get("fork"):
+            excluded.append({"repo": name, "reason": "第三方 Fork 專案"})
+            continue
+        if r.get("archived"):
+            excluded.append({"repo": name, "reason": "已封存專案"})
+            continue
+
+        branch = r.get("default_branch") or "main"
+        has_pages = bool(r.get("has_pages"))
+        homepage = (r.get("homepage") or "").strip()
+
+        # Candidate public URL
+        live_url = ""
+        if has_pages:
+            if homepage.startswith("https://") and "github.com" not in homepage:
+                live_url = homepage if homepage.endswith("/") else homepage + "/"
+            else:
+                live_url = f"https://{owner.lower()}.github.io/{name}/"
+        elif homepage.startswith("https://") and not any(d in homepage for d in ("github.com", "discord.gg")):
+            live_url = homepage
+
+        if not live_url:
+            excluded.append({"repo": name, "reason": "尚未啟用 GitHub Pages 或公開網頁網址"})
+            continue
+
+        html_files = fetch_html_files(owner, name, branch)
+        probe = probe_live_url(live_url)
+
+        if not html_files and not probe["ok"]:
+            excluded.append({"repo": name, "reason": "無 HTML 檔案且公開網址無法連線"})
+            continue
+        if not probe["ok"]:
+            excluded.append({"repo": name, "reason": f"公開網址回應異常 (HTTP {probe['status']})"})
+            continue
+
+        commit_stats = fetch_commit_stats(owner, name, branch)
+        wf_info = fetch_workflow_automation(owner, name)
+        open_prs = fetch_open_pr_count(owner, name)
+
+        repo_desc = (r.get("description") or "").strip()
+        if is_garbled(repo_desc):
+            repo_desc = ""
+
+        ov = overrides.get(name, {})
+        raw_title = probe["title"] or repo_desc or name
+        display_name = ov.get("display_name") or clean_title(raw_title, name)
+        summary = ov.get("summary") or probe["description"] or repo_desc or f"{display_name}（公開發佈於 GitHub Pages）"
+
+        blob = " ".join([name, display_name, summary, repo_desc, " ".join(r.get("topics") or [])])
+        theme_id = ov.get("theme_id") or classify_theme(blob)
+        nature_id = ov.get("nature_id") or classify_nature(blob, wf_info["has_schedule"])
+
+        created_iso = r.get("created_at") or ""
+        pushed_iso = commit_stats["latest_date"] or r.get("pushed_at") or r.get("updated_at") or ""
+
+        status_id, status_reason, days_ago = compute_status(
+            now_utc=now_utc,
+            pushed_iso=pushed_iso,
+            has_schedule=wf_info["has_schedule"],
+            open_prs=open_prs,
+            commit_count=commit_stats["count"],
+            latest_commit_msg=commit_stats["latest_message"],
+            editing_window_days=editing_window,
+            override_status=ov.get("status_id"),
+        )
+
+        subpages = build_subpages(owner, name, live_url, html_files, display_name)
+
+        # Special expansion for interactive-hub/pages.json
+        hub_promoted_entries: list[dict[str, Any]] = []
+        if name == "interactive-hub":
+            try:
+                pages_json = json.loads(fetch_repo_file_text(owner, name, "pages.json"))
+                for page in pages_json.get("pages", []):
+                    slug = page.get("slug", "")
+                    rel_path = page.get("path", "")
+                    if not slug or not rel_path:
+                        continue
+                    # Clean directory URL if ends with /index.html
+                    page_dir = rel_path[:-10] if rel_path.endswith("index.html") else rel_path
+                    page_url = live_url.rstrip("/") + "/" + page_dir.lstrip("/")
+                    page_title = page.get("title") or slug
+                    if slug in promote_slugs:
+                        sub_probe = probe_live_url(page_url)
+                        if sub_probe["ok"]:
+                            sub_ov = overrides.get(f"interactive-hub/{slug}", {})
+                            page_date = page.get("date") or iso_to_taipei_date(pushed_iso)
+                            sub_iso = f"{page_date}T12:00:00+08:00"
+                            sub_status_id, sub_status_reason, sub_days_ago = compute_status(
+                                now_utc=now_utc,
+                                pushed_iso=sub_iso,
+                                has_schedule=False,
+                                open_prs=0,
+                                commit_count=commit_stats["count"],
+                                latest_commit_msg=commit_stats["latest_message"],
+                                editing_window_days=editing_window,
+                                override_status=sub_ov.get("status_id"),
+                            )
+                            sub_blob = " ".join([slug, page_title, page.get("summary", ""), page.get("category", "")])
+                            sub_theme = sub_ov.get("theme_id") or classify_theme(sub_blob)
+                            sub_nature = sub_ov.get("nature_id") or classify_nature(sub_blob, False)
+                            hub_promoted_entries.append(
+                                {
+                                    "id": f"interactive-hub--{slug}",
+                                    "repo": f"interactive-hub / {slug}",
+                                    "parent_repo": "interactive-hub",
+                                    "name": sub_ov.get("display_name") or page_title,
+                                    "summary": sub_ov.get("summary") or page.get("summary") or "",
+                                    "url": page_url,
+                                    "repo_url": f"https://github.com/{owner}/interactive-hub/tree/{branch}/{page_dir.rstrip('/')}",
+                                    "theme_id": sub_theme,
+                                    "theme_label": theme_map.get(sub_theme, "其他數位作品"),
+                                    "nature_id": sub_nature,
+                                    "nature_label": nature_map.get(sub_nature, "互動教學與電子書"),
+                                    "status_id": sub_status_id,
+                                    "status_label": status_map[sub_status_id],
+                                    "status_reason": sub_status_reason,
+                                    "created_at": sub_iso,
+                                    "created_date": page_date,
+                                    "updated_at": sub_iso,
+                                    "updated_date": page_date,
+                                    "days_since_update": sub_days_ago,
+                                    "http_status": sub_probe["status"],
+                                    "html_count": 1,
+                                    "commit_count": commit_stats["count"],
+                                    "latest_commit_message": f"收錄於 interactive-hub（{page.get('category', '互動網頁')}）",
+                                    "language": "HTML",
+                                    "has_schedule": False,
+                                    "workflows": [],
+                                    "tags": sub_ov.get("tags") or page.get("tags") or [],
+                                    "subpages": [],
+                                    "is_subsite": True,
+                                }
+                            )
+                    else:
+                        subpages.append({"title": page_title, "path": rel_path, "url": page_url})
+            except Exception:
+                pass
+
+        sites.append(
+            {
+                "id": name,
+                "repo": name,
+                "parent_repo": None,
+                "name": display_name,
+                "summary": summary,
+                "url": live_url,
+                "repo_url": r.get("html_url") or f"https://github.com/{owner}/{name}",
+                "theme_id": theme_id,
+                "theme_label": theme_map.get(theme_id, "其他數位作品"),
+                "nature_id": nature_id,
+                "nature_label": nature_map.get(nature_id, "互動教學與電子書"),
+                "status_id": status_id,
+                "status_label": status_map[status_id],
+                "status_reason": status_reason,
+                "created_at": created_iso,
+                "created_date": iso_to_taipei_date(created_iso),
+                "updated_at": pushed_iso,
+                "updated_date": iso_to_taipei_date(pushed_iso),
+                "days_since_update": days_ago,
+                "http_status": probe["status"],
+                "html_count": max(1, len(html_files)),
+                "commit_count": commit_stats["count"],
+                "latest_commit_message": commit_stats["latest_message"],
+                "language": r.get("language") or "HTML",
+                "has_schedule": wf_info["has_schedule"],
+                "workflows": wf_info["workflow_names"],
+                "tags": ov.get("tags") or (r.get("topics") or [])[:4],
+                "subpages": subpages,
+                "is_subsite": False,
+            }
+        )
+        sites.extend(hub_promoted_entries)
+
+    # Sort default: updated_at descending, then name
+    sites.sort(key=lambda s: (s["updated_date"], s["created_date"], s["name"]), reverse=True)
+
+    # Compute summary stats
+    total_html_pages = sum(s["html_count"] for s in sites if not s["is_subsite"])
+    status_counts = {
+        "editing": sum(1 for s in sites if s["status_id"] == "editing"),
+        "automated": sum(1 for s in sites if s["status_id"] == "automated"),
+        "completed": sum(1 for s in sites if s["status_id"] == "completed"),
+    }
+    theme_counts = {t["id"]: sum(1 for s in sites if s["theme_id"] == t["id"]) for t in THEMES}
+    nature_counts = {n["id"]: sum(1 for s in sites if s["nature_id"] == n["id"]) for n in NATURES}
+
+    return {
+        "owner": owner,
+        "portal_url": f"https://{owner.lower()}.github.io/",
+        "generated_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at_taipei": now_tpe.strftime("%Y-%m-%d %H:%M"),
+        "editing_window_days": editing_window,
+        "stats": {
+            "total_scanned_repos": len(repos),
+            "published_sites": len(sites),
+            "published_repos": sum(1 for s in sites if not s["is_subsite"]),
+            "total_html_files": total_html_pages,
+            "by_status": status_counts,
+            "by_theme": theme_counts,
+            "by_nature": nature_counts,
+        },
+        "themes": [t for t in THEMES if theme_counts.get(t["id"], 0) > 0],
+        "natures": [n for n in NATURES if nature_counts.get(n["id"], 0) > 0],
+        "statuses": STATUSES,
+        "sites": sites,
+        "excluded_repos": excluded,
+    }
+
+
+def render_readme(payload: dict[str, Any]) -> str:
+    stats = payload["stats"]
+    lines = [
+        "# LOHASTAIWAN 數位作品與公開網頁總覽",
+        "",
+        f"> **線上總站**：[{payload['portal_url']}]({payload['portal_url']})  ",
+        f"> **最後自動同步（台北時間）**：`{payload['generated_at_taipei']}`  ",
+        f"> **每日排程**：GitHub Actions 每日上午 `08:30 (Asia/Taipei)` 自動掃描全帳號公開 HTML 專案並即時更新。",
+        "",
+        "## 總覽統計",
+        "",
+        f"- 掃描倉庫總數：**{stats['total_scanned_repos']}** 個",
+        f"- 公開發佈網站：**{stats['published_sites']}** 個（涵蓋 **{stats['total_html_files']}** 份 HTML 頁面）",
+        f"- 狀態分佈：編修中 **{stats['by_status']['editing']}** ｜ 每日自動運行 **{stats['by_status']['automated']}** ｜ 已穩定完成 **{stats['by_status']['completed']}**",
+        "",
+        "## 公開網頁分類目錄",
+        "",
+    ]
+    for theme in payload["themes"]:
+        group = [s for s in payload["sites"] if s["theme_id"] == theme["id"]]
+        if not group:
+            continue
+        lines.append(f"### {theme['index']}. {theme['label']}（{len(group)}）")
+        lines.append("")
+        lines.append("| 網站名稱 | 性質 | 狀態 | 建立日期 | 最後更新 | 公開網址 |")
+        lines.append("| :--- | :--- | :--- | :---: | :---: | :--- |")
+        for s in group:
+            lines.append(
+                f"| **{s['name']}** | {s['nature_label']} | {s['status_label']} | `{s['created_date']}` | `{s['updated_date']}` | [開啟網站]({s['url']}) |"
+            )
+        lines.append("")
+
+    lines.extend(
+        [
+            "---",
+            "",
+            "## 自動化維護機制",
+            "",
+            "1. **GitHub Actions 每日排程**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30` 自動執行 `python3 scripts/scan_published_sites.py`，重新檢視所有倉庫、驗證 HTTP 200 狀態、更新 `data/sites.json` 與本 `README.md` 並部署至 GitHub Pages。",
+            "2. **客製化覆寫**：如需手動指定網站顯示名稱、主題分類或鎖定「已完成／編修中」狀態，可直接編輯 `data/overrides.json`。",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def validate_payload(payload: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    sites = payload.get("sites", [])
+    if not isinstance(sites, list) or not sites:
+        errors.append("sites list is empty")
+        return errors
+
+    seen_urls: set[str] = set()
+    seen_ids: set[str] = set()
+    date_re = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+    for s in sites:
+        sid = s.get("id", "")
+        url = s.get("url", "")
+        if not sid or sid in seen_ids:
+            errors.append(f"Invalid or duplicate id: {sid}")
+        seen_ids.add(sid)
+        if not url.startswith("https://") or url in seen_urls:
+            errors.append(f"Invalid or duplicate url: {url}")
+        seen_urls.add(url)
+        if not s.get("name"):
+            errors.append(f"Missing name for {sid}")
+        if not date_re.match(s.get("created_date", "")):
+            errors.append(f"Invalid created_date for {sid}: {s.get('created_date')}")
+        if not date_re.match(s.get("updated_date", "")):
+            errors.append(f"Invalid updated_date for {sid}: {s.get('updated_date')}")
+        if s.get("status_id") not in ("editing", "automated", "completed"):
+            errors.append(f"Invalid status_id for {sid}: {s.get('status_id')}")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Scan LOHASTAIWAN published HTML sites.")
+    parser.add_argument("--owner", default=OWNER, help="GitHub username to scan")
+    parser.add_argument("--dry-run", action="store_true", help="Scan and validate without writing files")
+    parser.add_argument("--self-test", action="store_true", help="Validate existing data/sites.json")
+    args = parser.parse_args()
+
+    if args.self_test:
+        if not OUTPUT_JSON_PATH.exists():
+            print("ERROR: data/sites.json does not exist.", file=sys.stderr)
+            return 1
+        data = json.loads(OUTPUT_JSON_PATH.read_text(encoding="utf-8"))
+        errs = validate_payload(data)
+        if errs:
+            print("SELF-TEST FAILED:", *errs, sep="\n  - ", file=sys.stderr)
+            return 1
+        print(f"SELF-TEST PASSED: {len(data['sites'])} published sites verified.")
+        return 0
+
+    payload = scan_all_sites(args.owner)
+    errs = validate_payload(payload)
+    if errs:
+        print("VALIDATION FAILED:", *errs, sep="\n  - ", file=sys.stderr)
+        return 1
+
+    if args.dry_run:
+        print(json.dumps(payload["stats"], ensure_ascii=False, indent=2))
+        return 0
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # Only update timestamps if actual site catalog changed OR file does not exist?
+    # Always write fresh timestamp so user knows daily scan ran successfully!
+    OUTPUT_JSON_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    README_PATH.write_text(render_readme(payload), encoding="utf-8")
+
+    st = payload["stats"]
+    print(
+        f"SYNC OK ({payload['generated_at_taipei']} Taipei): "
+        f"{st['published_sites']} published sites / {st['total_html_files']} HTML files "
+        f"(editing={st['by_status']['editing']}, automated={st['by_status']['automated']}, completed={st['by_status']['completed']})"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

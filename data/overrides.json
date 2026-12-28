@@ -1,0 +1,125 @@
+{
+  "_comment": "可選覆寫設定檔：用於補充乾淨摘要、指定主題/性質、或手動鎖定已完成/編修中狀態。未列出的新專案將由 scan_published_sites.py 全自動偵測與分類。",
+  "editing_window_days": 14,
+  "exclude_repos": [
+    "LOHASTAIWAN.github.io"
+  ],
+  "promote_interactive_hub_slugs": [
+    "antigravity-guide",
+    "antigravity-ui-encyclopedia"
+  ],
+  "overrides": {
+    "daily-ai-agent-ideas": {
+      "display_name": "全球每日 AI Agent 實戰點子日報",
+      "theme_id": "ai-tools",
+      "nature_id": "automated-intel",
+      "summary": "每日上午 08:00 自動搜尋全球五國五業 AI Agent 真實落地案例，搭配社群熱議驗證與即插即用 System Prompt／SKILL.md 演練沙盒。",
+      "tags": ["每日 08:00 自動更新", "SKILL.md", "跨國案例"]
+    },
+    "finance-intel-agent": {
+      "display_name": "Buy-Side 財經戰略情報終端",
+      "theme_id": "finance",
+      "nature_id": "automated-intel",
+      "summary": "美台韓科技供應鏈與總體經濟高信噪比情報系統，整合三層漏斗評分、Gemini Grounding、Google Sheets 去重庫與每日晨報。",
+      "tags": ["每日自動晨報", "美台韓供應鏈", "總體經濟"]
+    },
+    "us-ig-bond-dashboard": {
+      "display_name": "美國投資級公司債實戰配置儀表板",
+      "theme_id": "finance",
+      "nature_id": "dashboard",
+      "summary": "針對國泰證券複委託小額債打造的 $30,000 美國投資級公司債實戰配置、現金流試算與利率壓力測試儀表板。",
+      "tags": ["固定收益", "壓力測試", "複委託"]
+    },
+    "ai-market-reversal-radar": {
+      "display_name": "AI 市場反轉與結構監控儀表板",
+      "theme_id": "finance",
+      "nature_id": "dashboard",
+      "summary": "模組 0–6 敘事轉折監控系統，以現金流、庫存與信用利差追蹤市場反轉訊號，聯動五段式部位與現金水位決策引擎。",
+      "tags": ["景氣循環", "信用利差", "部位決策"]
+    },
+    "youth-court-simulator": {
+      "display_name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+      "theme_id": "counseling-law",
+      "nature_id": "interactive-learning",
+      "summary": "收錄台灣未成年十大經典案例、18 歲法律界線、微型犯罪專區、動畫劇場、四象限便利貼大白板與班級即時 Threads 思辨教室。",
+      "tags": ["法治教育", "班級互動", "多專區網站"]
+    },
+    "teen-sexed-ebook": {
+      "display_name": "青春期談談性｜平板互動電子書與思辨教室",
+      "theme_id": "counseling-law",
+      "nature_id": "interactive-learning",
+      "summary": "涵蓋 2 章 35 單元之平板互動電子書，結合 70 個 Threads 班級即時思辨主題、動態角色與零輪詢雲端同步機制。",
+      "tags": ["性平教育", "互動電子書", "平板教學"]
+    },
+    "counseling-boundary-sim": {
+      "display_name": "心界線練習室｜人際界線與同儕衝突模擬",
+      "theme_id": "counseling-law",
+      "nature_id": "interactive-learning",
+      "summary": "專為國中輔導活動設計的情境對話模擬器，引導學生辨識人際紅線、練習正向溝通與同儕衝突化解策略。",
+      "tags": ["國中輔導", "情境模擬", "人際界線"]
+    },
+    "cloud-search-quest": {
+      "display_name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+      "theme_id": "it-edu",
+      "nature_id": "gamified-quest",
+      "summary": "對應 108 課綱國中資訊科技，整合雲端運算與網路搜尋主線，以及「數位足跡神盾」與「試算表特工隊」共三大實戰闖關網。",
+      "tags": ["108 課綱", "資訊科技", "三合一關卡"]
+    },
+    "chrome-tech-agent-game": {
+      "display_name": "Chrome 瀏覽器與雲端科技特務｜20 關極限闖關",
+      "theme_id": "it-edu",
+      "nature_id": "gamified-quest",
+      "summary": "從基礎分頁快捷鍵到雲端進階應用，透過 20 道遊戲化特務任務訓練學生的瀏覽器操作與數位素養。",
+      "tags": ["20 關闖關", "數位素養", "Chrome 技巧"]
+    },
+    "chotou-admission-simulator": {
+      "display_name": "116 學年度中投區免試入學｜超額比序模擬平台",
+      "theme_id": "admission-campus",
+      "nature_id": "dashboard",
+      "summary": "國三志願選填超額比序流程圖互動模擬器，協助親師生直觀演練積分計算、志願序策略與電腦分發規則。",
+      "tags": ["116 學年度", "中投區免試", "志願選填"]
+    },
+    "chotou-psp-115": {
+      "display_name": "115 學年度中投區實用技能學程招生簡章 DocuSheet",
+      "theme_id": "admission-campus",
+      "nature_id": "dashboard",
+      "summary": "彙整中投區各高級中等學校實用技能學程招生科別、名額與選填導引的互動式簡章檢索分析表。",
+      "tags": ["115 學年度", "實用技能學程", "招生簡章"]
+    },
+    "cyhs-teacher-auth": {
+      "display_name": "長億高中國中部｜共用教師驗證中心（SSO）",
+      "theme_id": "admission-campus",
+      "nature_id": "infrastructure",
+      "summary": "供長億高中國中部所有 GitHub Pages 教學網頁串接的共用教師驗證模組，集中管理 SHA-256 雜湊與跨站單一登入。",
+      "tags": ["教師驗證", "跨站 SSO", "共用模組"]
+    },
+    "github-interactive-guide": {
+      "display_name": "GitHub 完整操作與 Git 實戰互動指南",
+      "theme_id": "ai-tools",
+      "nature_id": "interactive-learning",
+      "summary": "系統化解析 Repo、Commit、Branch、PR 與 GitHub Pages 公開發佈實戰步驟的互動式學習手冊。",
+      "tags": ["Git / GitHub", "公開發佈", "互動手冊"]
+    },
+    "interactive-hub": {
+      "display_name": "互動網頁總站（Interactive Hub）",
+      "theme_id": "ai-tools",
+      "nature_id": "infrastructure",
+      "summary": "收錄由 Antigravity /網頁 工作流所建立的獨立單頁互動作品收藏站，支援深淺主題與卡片檢索。",
+      "tags": ["作品子站", "Antigravity /網頁", "共用總站"]
+    },
+    "interactive-hub/antigravity-guide": {
+      "display_name": "Google Antigravity 終極實戰學院",
+      "theme_id": "ai-tools",
+      "nature_id": "interactive-learning",
+      "summary": "4 階段 × 16 關實戰地圖，內含 This Computer vs Remote 決策精靈、Google Drive 雙機同步藍圖、斜線指令速查與實戰測驗。",
+      "tags": ["Antigravity", "雙機同步", "16 關教學"]
+    },
+    "interactive-hub/antigravity-ui-encyclopedia": {
+      "display_name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+      "theme_id": "ai-tools",
+      "nature_id": "interactive-learning",
+      "summary": "以明亮留白的擬真介面拆解 Antigravity 8 大核心操作區，用白話一句話解說與 4 大常見困擾速查排解。",
+      "tags": ["Antigravity", "擬真導覽", "入門指南"]
+    }
+  }
+}
