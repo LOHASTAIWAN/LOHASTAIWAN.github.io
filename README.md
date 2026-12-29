@@ -1,14 +1,14 @@
 # LOHASTAIWAN 數位作品與公開網頁總覽
 
 > **線上總站**：[https://lohastaiwan.github.io/](https://lohastaiwan.github.io/)  
-> **最後自動同步（台北時間）**：`2026-12-28 11:54`  
+> **最後自動同步（台北時間）**：`2026-12-29 15:29`  
 > **每日排程**：GitHub Actions 每日上午 `08:30 (Asia/Taipei)` 自動掃描全帳號公開 HTML 專案並即時更新。
 
 ## 總覽統計
 
-- 掃描倉庫總數：**18** 個
-- 公開發佈網站：**16** 個（涵蓋 **31** 份 HTML 頁面）
-- 狀態分佈：編修中 **7** ｜ 每日自動運行 **2** ｜ 已穩定完成 **7**
+- 掃描倉庫總數：**19** 個
+- 公開發佈網站：**17** 個（涵蓋 **32** 份 HTML 頁面）
+- 狀態分佈：編修中 **7** ｜ 每日自動運行 **3** ｜ 已穩定完成 **7**
 
 ## 公開網頁分類目錄
 
@@ -20,11 +20,12 @@
 | **美國投資級公司債實戰配置儀表板** | 決策分析儀表板 | 編修中 | `2026-12-26` | `2026-12-26` | [開啟網站](https://lohastaiwan.github.io/us-ig-bond-dashboard/) |
 | **AI 市場反轉與結構監控儀表板** | 決策分析儀表板 | 已完成 | `2026-11-30` | `2026-11-30` | [開啟網站](https://lohastaiwan.github.io/ai-market-reversal-radar/) |
 
-### 02. AI 實戰與開發工具（5）
+### 02. AI 實戰與開發工具（6）
 
 | 網站名稱 | 性質 | 狀態 | 建立日期 | 最後更新 | 公開網址 |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **全球每日 AI Agent 實戰點子日報** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-28` | [開啟網站](https://lohastaiwan.github.io/daily-ai-agent-ideas/) |
+| **全球每日 AI Agent 實戰點子日報** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-29` | [開啟網站](https://lohastaiwan.github.io/daily-ai-agent-ideas/) |
+| **Gemini 對話時間軸年鑑｜LOHASTAIWAN 私人加密彙整庫** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-28` | [開啟網站](https://lohastaiwan.github.io/gemini-chat-archive/) |
 | **Google Antigravity 終極實戰學院** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/pages/antigravity-guide/) |
 | **3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/pages/antigravity-ui-encyclopedia/) |
 | **互動網頁總站（Interactive Hub）** | 共用平台與基礎設施 | 編修中 | `2026-12-05` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/) |
@@ -42,7 +43,7 @@
 
 | 網站名稱 | 性質 | 狀態 | 建立日期 | 最後更新 | 公開網址 |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **CyberCloud 雲端神偷特工隊｜資訊科技互動闖關** | 遊戲化闖關 | 編修中 | `2026-11-04` | `2026-12-16` | [開啟網站](https://lohastaiwan.github.io/cloud-search-quest/) |
+| **CyberCloud 雲端神偷特工隊｜資訊科技互動闖關** | 遊戲化闖關 | 編修中 | `2026-11-04` | `2026-12-28` | [開啟網站](https://lohastaiwan.github.io/cloud-search-quest/) |
 | **Chrome 瀏覽器與雲端科技特務｜20 關極限闖關** | 遊戲化闖關 | 已完成 | `2026-10-29` | `2026-10-29` | [開啟網站](https://lohastaiwan.github.io/chrome-tech-agent-game/) |
 
 ### 05. 升學簡章與校務系統（3）
