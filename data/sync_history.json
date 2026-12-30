@@ -1,23 +1,35 @@
 {
-  "updated_at_taipei": "2026-12-30 14:55",
+  "updated_at_taipei": "2026-12-30 23:29",
   "entries": [
     {
       "id": "2026-12-30-pm",
       "date": "2026-12-30",
       "slot": "pm",
       "slot_label": "15:30 午後",
-      "synced_at_taipei": "2026-12-30 14:55",
+      "synced_at_taipei": "2026-12-30 23:29",
       "published_sites": 18,
-      "total_html_files": 33,
-      "fingerprint": "f4cafe9d8074",
+      "total_html_files": 35,
+      "fingerprint": "8fab8bfcf744",
       "changes": {
         "added": [],
         "updated": [
           {
-            "id": "gemini-chat-archive",
-            "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+            "id": "daily-ai-agent-ideas",
+            "name": "全球每日 AI Agent 實戰點子日報",
             "updated_date": "2026-12-30",
-            "commit_message": "feat(ui): compact header, full-page single/daily reader, smart article/topic titles, period filters (W/M/Q/H/Y) & interactive word cloud"
+            "commit_message": "feat(daily): publish 2026-12-30 15:00-pm global AI Agent 5 cases"
+          },
+          {
+            "id": "teen-sexed-ebook",
+            "name": "青春期談談性｜平板互動電子書與思辨教室",
+            "updated_date": "2026-12-30",
+            "commit_message": "fix(v13.1): hide anime theater links, fix role standee upper-body clipping, and verify all unit Threads default closed"
+          },
+          {
+            "id": "youth-court-simulator",
+            "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+            "updated_date": "2026-12-30",
+            "commit_message": "feat(newyear): lock flashcards by default with real-time teacher unlock/lock switch"
           }
         ],
         "status_changed": [],
