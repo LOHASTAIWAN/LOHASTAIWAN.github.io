@@ -1,7 +1,7 @@
 # LOHASTAIWAN 數位作品與公開網頁總覽
 
 > **線上總站**：[https://lohastaiwan.github.io/](https://lohastaiwan.github.io/)  
-> **最後實質同步（台北時間）**：`2026-12-30 12:58`（`2026-12-30-pm` · 15:30 午後）  
+> **最後實質同步（台北時間）**：`2026-12-30 14:55`（`2026-12-30-pm` · 15:30 午後）  
 > **雙時段自動排程**：GitHub Actions 每日 **`08:30 晨間`** 與 **`15:30 午後`（Asia/Taipei）** 自動掃描全帳號公開 HTML 專案，僅在偵測到實質變動時提交更新（零空時間戳 Commit）。
 
 ## 總覽統計
@@ -26,7 +26,7 @@
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | **Gemini 對話紀錄互動式知識庫** | 自動化情報站 | 每日自動運行 | `2026-12-30` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/gemini-archive/) |
 | **全球每日 AI Agent 實戰點子日報** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/daily-ai-agent-ideas/) |
-| **Gemini & Antigravity 全對話時間軸彙整庫** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-28` | [開啟網站](https://lohastaiwan.github.io/gemini-chat-archive/) |
+| **Gemini & Antigravity 全對話時間軸彙整庫** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/gemini-chat-archive/) |
 | **Google Antigravity 終極實戰學院** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/pages/antigravity-guide/) |
 | **3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/pages/antigravity-ui-encyclopedia/) |
 | **互動網頁總站（Interactive Hub）** | 共用平台與基礎設施 | 編修中 | `2026-12-05` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/) |
@@ -59,7 +59,7 @@
 
 | 同步期次 | 台北時間 | 公開網站數 | 異動摘要 |
 | :--- | :---: | :---: | :--- |
-| `2026-12-30-pm`（15:30 午後） | `2026-12-30 12:58` | 18 | 新增 1 站、更新 10 站 |
+| `2026-12-30-pm`（15:30 午後） | `2026-12-30 14:55` | 18 | 更新 1 站 |
 
 ---
 

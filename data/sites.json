@@ -6,8 +6,8 @@
   "sync_slot": "pm",
   "sync_slot_label": "15:30 午後",
   "sync_schedule_display": "每日 08:30 晨間 & 15:30 午後（台北時間）",
-  "generated_at_utc": "2026-12-30T04:58:31Z",
-  "generated_at_taipei": "2026-12-30 12:58",
+  "generated_at_utc": "2026-12-30T06:55:01Z",
+  "generated_at_taipei": "2026-12-30 14:55",
   "editing_window_days": 14,
   "stats": {
     "total_scanned_repos": 20,
@@ -192,6 +192,47 @@
       "is_subsite": false
     },
     {
+      "id": "gemini-chat-archive",
+      "repo": "gemini-chat-archive",
+      "parent_repo": null,
+      "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+      "summary": "整合前端 AES-256-GCM 加密鎖、依日期時間／來源／專案智慧分類與雙軌排程同步，每日 22:00 自動更新的跨平台對話時間軸。",
+      "url": "https://lohastaiwan.github.io/gemini-chat-archive/",
+      "repo_url": "https://github.com/LOHASTAIWAN/gemini-chat-archive",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "每日 22:00 排程・最後更新 2026-12-30",
+      "created_at": "2026-12-28T06:50:46Z",
+      "created_date": "2026-12-28",
+      "updated_at": "2026-12-30T06:39:51Z",
+      "updated_date": "2026-12-30",
+      "days_since_update": 0,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 4,
+      "latest_commit_message": "feat(ui): compact header, full-page single/daily reader, smart article/topic titles, period filters (W/M/Q/H/Y) & interactive word cloud",
+      "language": "Python",
+      "has_schedule": true,
+      "schedule_label": "每日 22:00 排程",
+      "schedule_times_taipei": [
+        "22:00"
+      ],
+      "workflows": [
+        "Daily Gemini Conversation Archive Sync (22:00 Taipei)"
+      ],
+      "tags": [
+        "AES-256 加密鎖",
+        "每日自動同步",
+        "時間軸彙整"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
       "id": "cloud-search-quest",
       "repo": "cloud-search-quest",
       "parent_repo": null,
@@ -237,47 +278,6 @@
           "url": "https://lohastaiwan.github.io/cloud-search-quest/sheets-quest.html"
         }
       ],
-      "is_subsite": false
-    },
-    {
-      "id": "gemini-chat-archive",
-      "repo": "gemini-chat-archive",
-      "parent_repo": null,
-      "name": "Gemini & Antigravity 全對話時間軸彙整庫",
-      "summary": "整合前端 AES-256-GCM 加密鎖、依日期時間／來源／專案智慧分類與雙軌排程同步，每日 22:00 自動更新的跨平台對話時間軸。",
-      "url": "https://lohastaiwan.github.io/gemini-chat-archive/",
-      "repo_url": "https://github.com/LOHASTAIWAN/gemini-chat-archive",
-      "theme_id": "ai-tools",
-      "theme_label": "AI 實戰與開發工具",
-      "nature_id": "automated-intel",
-      "nature_label": "自動化情報站",
-      "status_id": "automated",
-      "status_label": "每日自動運行",
-      "status_reason": "每日 22:00 排程・最後更新 2026-12-28",
-      "created_at": "2026-12-28T06:50:46Z",
-      "created_date": "2026-12-28",
-      "updated_at": "2026-12-28T07:06:23Z",
-      "updated_date": "2026-12-28",
-      "days_since_update": 1,
-      "http_status": 200,
-      "html_count": 1,
-      "commit_count": 2,
-      "latest_commit_message": "feat(takeout): direct Google Takeout ZIP/TGZ auto-unzip, zh-TW timestamp & session grouping, dual Drive folder monitoring",
-      "language": "Python",
-      "has_schedule": true,
-      "schedule_label": "每日 22:00 排程",
-      "schedule_times_taipei": [
-        "22:00"
-      ],
-      "workflows": [
-        "Daily Gemini Conversation Archive Sync (22:00 Taipei)"
-      ],
-      "tags": [
-        "AES-256 加密鎖",
-        "每日自動同步",
-        "時間軸彙整"
-      ],
-      "subpages": [],
       "is_subsite": false
     },
     {
@@ -377,7 +377,7 @@
       "created_date": "2026-12-19",
       "updated_at": "2026-12-26T06:31:43Z",
       "updated_date": "2026-12-26",
-      "days_since_update": 3,
+      "days_since_update": 4,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 12,
@@ -571,7 +571,7 @@
       "created_date": "2026-12-05",
       "updated_at": "2026-12-19T05:46:12Z",
       "updated_date": "2026-12-19",
-      "days_since_update": 10,
+      "days_since_update": 11,
       "http_status": 200,
       "html_count": 4,
       "commit_count": 5,
@@ -651,7 +651,7 @@
       "created_date": "2026-11-30",
       "updated_at": "2026-11-30T05:28:51Z",
       "updated_date": "2026-11-30",
-      "days_since_update": 29,
+      "days_since_update": 30,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 1,
@@ -817,7 +817,7 @@
       "created_date": "2026-10-27",
       "updated_at": "2026-11-07T05:12:17Z",
       "updated_date": "2026-11-07",
-      "days_since_update": 52,
+      "days_since_update": 53,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 18,
@@ -891,85 +891,25 @@
       "reason": "第三方 Fork 專案"
     }
   ],
-  "content_fingerprint": "6b6e9fecee43c4fe6d683b1c94cb8e224affd3e1b211fe2497743a093f0200c6",
+  "content_fingerprint": "f4cafe9d807430f43bd543a52b376a2ad8baacf4b410c3767be28e53d9eb1477",
   "recent_syncs": [
     {
       "id": "2026-12-30-pm",
       "date": "2026-12-30",
       "slot": "pm",
       "slot_label": "15:30 午後",
-      "synced_at_taipei": "2026-12-30 12:58",
+      "synced_at_taipei": "2026-12-30 14:55",
       "published_sites": 18,
       "total_html_files": 33,
-      "fingerprint": "6b6e9fecee43",
+      "fingerprint": "f4cafe9d8074",
       "changes": {
-        "added": [
-          {
-            "id": "gemini-archive",
-            "name": "Gemini 對話紀錄互動式知識庫",
-            "url": "https://lohastaiwan.github.io/gemini-archive/"
-          }
-        ],
+        "added": [],
         "updated": [
-          {
-            "id": "daily-ai-agent-ideas",
-            "name": "全球每日 AI Agent 實戰點子日報",
-            "updated_date": "2026-12-30",
-            "commit_message": "feat(engine): live multi-region RSS/HN harvester + Gemini 3.5/3.1 Flash-Lite fallback & auto-repair"
-          },
-          {
-            "id": "cloud-search-quest",
-            "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
-            "updated_date": "2026-12-30",
-            "commit_message": "fix: v2.2 migrate backend writes to Cloudflare D1 (100k writes/day, zero-lag) with read-only KV history merge to permanently eliminate KV daily limit 500 errors"
-          },
           {
             "id": "gemini-chat-archive",
             "name": "Gemini & Antigravity 全對話時間軸彙整庫",
-            "updated_date": "2026-12-28",
-            "commit_message": "feat(takeout): direct Google Takeout ZIP/TGZ auto-unzip, zh-TW timestamp & session grouping, dual Drive folder monitoring"
-          },
-          {
-            "id": "finance-intel-agent",
-            "name": "Buy-Side 財經戰略情報終端",
-            "updated_date": "2026-12-28",
-            "commit_message": "chore: add .gitignore and remove pycache artifacts"
-          },
-          {
-            "id": "us-ig-bond-dashboard",
-            "name": "美國投資級公司債實戰配置儀表板",
-            "updated_date": "2026-12-26",
-            "commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard"
-          },
-          {
-            "id": "teen-sexed-ebook",
-            "name": "青春期談談性｜平板互動電子書與思辨教室",
-            "updated_date": "2026-12-26",
-            "commit_message": "feat(v11): mandatory login lock, strict class isolation, per-unit default-OFF Threads switches, dazzling rainbow FX + 4-way sorting, and teacher-only Google Sheets/Docs export"
-          },
-          {
-            "id": "youth-court-simulator",
-            "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
-            "updated_date": "2026-12-26",
-            "commit_message": "feat: default-open Lesson 2 & 3 cases, fix instant per-case teacher pause sync, and enrich #12/#13 anime story visuals with mosaic protection"
-          },
-          {
-            "id": "interactive-hub--antigravity-guide",
-            "name": "Google Antigravity 終極實戰學院",
-            "updated_date": "2026-12-19",
-            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
-          },
-          {
-            "id": "interactive-hub--antigravity-ui-encyclopedia",
-            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
-            "updated_date": "2026-12-19",
-            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
-          },
-          {
-            "id": "interactive-hub",
-            "name": "互動網頁總站（Interactive Hub）",
-            "updated_date": "2026-12-19",
-            "commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide"
+            "updated_date": "2026-12-30",
+            "commit_message": "feat(ui): compact header, full-page single/daily reader, smart article/topic titles, period filters (W/M/Q/H/Y) & interactive word cloud"
           }
         ],
         "status_changed": [],
