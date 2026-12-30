@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """
-LOHASTAIWAN Published HTML Sites Auto-Scanner & Classifier.
+LOHASTAIWAN Published HTML Sites Auto-Scanner & Dual-Slot Sync Engine.
 
-Scans all GitHub repositories owned by LOHASTAIWAN, identifies every project
-with HTML content and a publicly published URL (GitHub Pages or verified live
-homepage), extracts titles, creation/update dates, commit activity, sub-pages,
-and classifies each site by Theme, Nature, and Development Status.
-
-Outputs:
-  - data/sites.json  (consumed by the frontend portal)
-  - README.md        (auto-generated Markdown directory table)
+Features:
+  - Scans all GitHub repositories owned by LOHASTAIWAN and identifies every
+    project with HTML content and a publicly published URL (HTTP 200 verified).
+  - Dual-slot daily scheduling (08:30 Taipei AM / 15:30 Taipei PM) with
+    canonical slot IDs (YYYY-MM-DD-am / YYYY-MM-DD-pm) and strict (date, slot)
+    deduplication in data/sync_history.json.
+  - Content-hash diff engine: skips writing when there are no substantive site
+    or metadata changes, eliminating noisy empty timestamp-only commits.
+  - Auto-detects multi-cron schedules (e.g. 08:00 & 15:00 dual-slot workflows)
+    across tracked repositories.
+  - Outputs data/sites.json, data/sync_history.json, and README.md.
 
 Zero external dependencies (Python 3.10+ standard library only).
 """
@@ -18,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import html
 import json
 import os
@@ -37,9 +41,16 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 OVERRIDES_PATH = DATA_DIR / "overrides.json"
 OUTPUT_JSON_PATH = DATA_DIR / "sites.json"
+SYNC_HISTORY_PATH = DATA_DIR / "sync_history.json"
 README_PATH = ROOT_DIR / "README.md"
 
 TAIPEI_TZ = timezone(timedelta(hours=8))
+MAX_HISTORY_ENTRIES = 60
+
+SLOT_META = {
+    "am": {"slot": "am", "time_label": "08:30", "label": "08:30 晨間", "short": "晨間版"},
+    "pm": {"slot": "pm", "time_label": "15:30", "label": "15:30 午後", "short": "午後版"},
+}
 
 THEMES = [
     {
@@ -54,7 +65,7 @@ THEMES = [
         "label": "AI 實戰與開發工具",
         "short_label": "AI 與工具",
         "index": "02",
-        "description": "全球 AI Agent 案例策展、Antigravity 實戰指南、GitHub 操作手冊與互動作品總站。",
+        "description": "全球 AI Agent 雙刊策展、Gemini 對話知識庫、Antigravity 實戰指南與 GitHub 手冊。",
     },
     {
         "id": "counseling-law",
@@ -96,7 +107,7 @@ NATURES = [
 
 STATUSES = [
     {"id": "editing", "label": "編修中", "description": "近 14 天內有程式碼提交或存在進行中的修訂"},
-    {"id": "automated", "label": "每日自動運行", "description": "已上線並由每日排程自動化持續更新內容"},
+    {"id": "automated", "label": "每日自動運行", "description": "已上線並由排程自動化持續更新內容"},
     {"id": "completed", "label": "已完成", "description": "已穩定公開發佈且近期無進行中修改"},
 ]
 
@@ -105,7 +116,7 @@ THEME_KEYWORDS: list[tuple[str, list[str]]] = [
     ("counseling-law", ["court", "law", "sexed", "counseling", "boundary", "法治", "犯罪", "青春期", "輔導", "界線", "性平"]),
     ("it-edu", ["quest", "chrome", "game", "資訊科技", "108", "闖關", "試算表", "數位足跡", "特務"]),
     ("admission-campus", ["chotou", "admission", "psp", "cyhs", "teacher-auth", "免試", "簡章", "學程", "升學", "長億", "教師驗證"]),
-    ("ai-tools", ["ai", "agent", "antigravity", "github", "interactive-hub", "prompt", "skill", "git", "工具"]),
+    ("ai-tools", ["ai", "agent", "gemini", "antigravity", "github", "interactive-hub", "prompt", "skill", "git", "工具", "archive"]),
 ]
 
 NATURE_KEYWORDS: list[tuple[str, list[str]]] = [
@@ -117,6 +128,17 @@ NATURE_KEYWORDS: list[tuple[str, list[str]]] = [
 
 IGNORE_HTML_PREFIXES = ("node_modules/", ".git/", "vendor/", "templates/", "test/", "tests/", "__pycache__/")
 IGNORE_SUBPAGE_NAMES = {"index.html", "404.html", "offline.html"}
+
+
+def resolve_slot(now_tpe: datetime, requested_slot: str = "auto") -> dict[str, str]:
+    slot_norm = (requested_slot or "auto").strip().lower()
+    if slot_norm not in ("auto", "am", "pm"):
+        raise ValueError(f"Invalid target slot: {requested_slot!r} (expected auto, am, or pm)")
+    resolved = ("am" if now_tpe.hour < 12 else "pm") if slot_norm == "auto" else slot_norm
+    meta = dict(SLOT_META[resolved])
+    meta["date"] = now_tpe.strftime("%Y-%m-%d")
+    meta["sync_id"] = f"{meta['date']}-{resolved}"
+    return meta
 
 
 def has_gh_cli() -> bool:
@@ -136,7 +158,7 @@ def github_api(path: str, *, include_headers: bool = False) -> tuple[Any, dict[s
         url = f"https://api.github.com/{clean_path}"
         headers = {
             "Accept": "application/vnd.github+json",
-            "User-Agent": "LOHASTAIWAN-Site-Scanner/1.0",
+            "User-Agent": "LOHASTAIWAN-Site-Scanner/2.0",
             "X-GitHub-Api-Version": "2022-11-28",
         }
         if token:
@@ -154,10 +176,8 @@ def github_api(path: str, *, include_headers: bool = False) -> tuple[Any, dict[s
     if not include_headers:
         return json.loads(raw), {}
 
-    # Split HTTP header block and JSON body
     sep = "\r\n\r\n" if "\r\n\r\n" in raw else "\n\n"
     head, _, body = raw.partition(sep)
-    # Handle possible multiple header blocks (e.g., 100 Continue / redirects)
     while body.startswith("HTTP/"):
         head, _, body = body.partition(sep)
     hdrs: dict[str, str] = {}
@@ -234,11 +254,10 @@ def extract_html_meta(html_text: str) -> tuple[str, str]:
 
 
 def probe_live_url(url: str) -> dict[str, Any]:
-    """Verify public URL returns HTTP 200 HTML and extract live title/description."""
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (compatible; LOHASTAIWAN-Site-Scanner/1.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; LOHASTAIWAN-Site-Scanner/2.0)",
             "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
         },
     )
@@ -263,7 +282,7 @@ def probe_live_url(url: str) -> dict[str, Any]:
 
 def fetch_commit_stats(owner: str, repo: str, branch: str) -> dict[str, Any]:
     if not branch:
-        return {"count": 0, "latest_message": "", "latest_date": "", "recent_14d_commits": 0}
+        return {"count": 0, "latest_message": "", "latest_date": ""}
     try:
         commits, hdrs = github_api(f"repos/{owner}/{repo}/commits?sha={urllib.parse.quote(branch)}&per_page=1", include_headers=True)
         link = hdrs.get("link", "")
@@ -287,14 +306,32 @@ def fetch_commit_stats(owner: str, repo: str, branch: str) -> dict[str, Any]:
     }
 
 
+def format_cron_taipei_times(crons: list[str]) -> list[str]:
+    """Convert standard 5-field UTC cron expressions (minute hour * * *) to Taipei HH:MM labels."""
+    times: list[str] = []
+    for expr in crons:
+        parts = expr.strip().split()
+        if len(parts) < 2:
+            continue
+        m_str, h_str = parts[0], parts[1]
+        if m_str.isdigit() and h_str.isdigit():
+            tpe_h = (int(h_str) + 8) % 24
+            tpe_m = int(m_str)
+            label = f"{tpe_h:02d}:{tpe_m:02d}"
+            if label not in times:
+                times.append(label)
+    return sorted(times)
+
+
 def fetch_workflow_automation(owner: str, repo: str) -> dict[str, Any]:
-    """Detect whether repo has a scheduled (daily/cron) GitHub Actions workflow."""
+    """Detect whether repo has single or multi-slot scheduled GitHub Actions workflows."""
     try:
         wf_data, _ = github_api(f"repos/{owner}/{repo}/actions/workflows")
     except Exception:
-        return {"has_schedule": False, "workflow_names": []}
+        return {"has_schedule": False, "workflow_names": [], "cron_expressions": [], "schedule_times_taipei": [], "schedule_label": ""}
 
     names: list[str] = []
+    crons: list[str] = []
     has_schedule = False
     for wf in wf_data.get("workflows", []):
         if wf.get("state") != "active":
@@ -307,11 +344,31 @@ def fetch_workflow_automation(owner: str, repo: str) -> dict[str, Any]:
         if wf_path.startswith(".github/workflows/"):
             try:
                 yml_text = fetch_repo_file_text(owner, repo, wf_path)
-                if re.search(r"^\s*schedule\s*:", yml_text, re.M) and re.search(r"cron\s*:", yml_text):
-                    has_schedule = True
+                if re.search(r"^\s*schedule\s*:", yml_text, re.M):
+                    found = re.findall(r'cron\s*:\s*["\']([^"\']+)["\']', yml_text)
+                    if found:
+                        has_schedule = True
+                        crons.extend(found)
             except Exception:
                 pass
-    return {"has_schedule": has_schedule, "workflow_names": names}
+
+    tpe_times = format_cron_taipei_times(crons)
+    schedule_label = ""
+    if has_schedule:
+        if len(tpe_times) >= 2:
+            schedule_label = f"每日 {' / '.join(tpe_times)} 雙時段" if len(tpe_times) == 2 else f"每日 {len(tpe_times)} 時段排程"
+        elif len(tpe_times) == 1:
+            schedule_label = f"每日 {tpe_times[0]} 排程"
+        else:
+            schedule_label = "每日排程"
+
+    return {
+        "has_schedule": has_schedule,
+        "workflow_names": names,
+        "cron_expressions": crons,
+        "schedule_times_taipei": tpe_times,
+        "schedule_label": schedule_label,
+    }
 
 
 def fetch_open_pr_count(owner: str, repo: str) -> int:
@@ -331,7 +388,6 @@ def is_garbled(text: str) -> bool:
 def clean_title(raw_title: str, fallback_slug: str) -> str:
     if not raw_title or is_garbled(raw_title):
         return fallback_slug
-    # Strip noisy leading emojis only when keeping clean typographic heading
     cleaned = raw_title.strip()
     cleaned = re.sub(r"\s*\|\s*LOHASTAIWAN/[\w.-]+$", "", cleaned)
     return cleaned
@@ -373,6 +429,7 @@ def compute_status(
     now_utc: datetime,
     pushed_iso: str,
     has_schedule: bool,
+    schedule_label: str,
     open_prs: int,
     commit_count: int,
     latest_commit_msg: str,
@@ -385,29 +442,26 @@ def compute_status(
 
     if override_status in ("editing", "automated", "completed"):
         if override_status == "automated":
-            return "automated", f"每日排程自動更新・最後更新 {updated_tpe}", days_ago
+            return "automated", f"{schedule_label or '排程自動更新'}・最後更新 {updated_tpe}", days_ago
         if override_status == "editing":
             return "editing", f"手動標記編修中・最後更新 {updated_tpe}", days_ago
         return "completed", f"已穩定完成・最後更新 {updated_tpe}", days_ago
 
     if has_schedule:
-        return "automated", f"GitHub Actions 每日排程運行・最後更新 {updated_tpe}", days_ago
+        return "automated", f"{schedule_label or 'GitHub Actions 排程運行'}・最後更新 {updated_tpe}", days_ago
 
     wip_hint = bool(re.search(r"\b(wip|draft|todo|temp)\b", latest_commit_msg or "", re.I))
     if open_prs > 0:
         return "editing", f"有 {open_prs} 個待合併 PR・最後更新 {updated_tpe}", days_ago
 
     if wip_hint or days_ago <= editing_window_days:
-        rel = "今天剛更新" if days_ago == 0 else f"{days_ago} 天前更新"
-        return "editing", f"{rel}・累計 {commit_count} 次提交", days_ago
+        return "editing", f"近期持續更新（{updated_tpe}）・累計 {commit_count} 次提交", days_ago
 
     return "completed", f"已穩定上線・累計 {commit_count} 次提交", days_ago
 
 
 def build_subpages(owner: str, repo: str, base_url: str, html_files: list[str], main_title: str) -> list[dict[str, str]]:
-    """Extract navigable sibling HTML subpages for multi-page repositories."""
     subpages: list[dict[str, str]] = []
-    # Root-level sibling html files (skip index.html and exact duplicate mirrors)
     candidates = [p for p in html_files if "/" not in p and p not in IGNORE_SUBPAGE_NAMES]
     for path in candidates:
         sub_url = base_url.rstrip("/") + "/" + urllib.parse.quote(path)
@@ -416,12 +470,10 @@ def build_subpages(owner: str, repo: str, base_url: str, html_files: list[str], 
             content = fetch_repo_file_text(owner, repo, path)
             extracted_title, _ = extract_html_meta(content)
             if extracted_title:
-                # Trim common suffix after full-width pipe if redundant with main title
                 short_t = extracted_title.split("｜")[0].strip() if "｜" in extracted_title else extracted_title
                 title = short_t if len(short_t) >= 4 else extracted_title
         except Exception:
             pass
-        # Avoid listing a raw backup file if its title is identical to index.html and name looks like a single mirror
         if len(candidates) == 1 and title.strip() == main_title.strip():
             continue
         subpages.append({"title": title, "path": path, "url": sub_url})
@@ -434,7 +486,147 @@ def load_overrides() -> dict[str, Any]:
     return {"editing_window_days": 14, "exclude_repos": [], "promote_interactive_hub_slugs": [], "overrides": {}}
 
 
-def scan_all_sites(owner: str) -> dict[str, Any]:
+def load_existing_sites() -> dict[str, Any] | None:
+    if not OUTPUT_JSON_PATH.exists():
+        return None
+    try:
+        return json.loads(OUTPUT_JSON_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def load_sync_history() -> list[dict[str, Any]]:
+    if not SYNC_HISTORY_PATH.exists():
+        return []
+    try:
+        raw = json.loads(SYNC_HISTORY_PATH.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, list) else raw.get("entries", [])
+    except Exception:
+        return []
+
+
+def canonical_site_view(site: dict[str, Any]) -> dict[str, Any]:
+    """Return stable fields of a site for change detection (excludes volatile relative day counter)."""
+    return {
+        "id": site.get("id"),
+        "repo": site.get("repo"),
+        "name": site.get("name"),
+        "summary": site.get("summary"),
+        "url": site.get("url"),
+        "theme_id": site.get("theme_id"),
+        "nature_id": site.get("nature_id"),
+        "status_id": site.get("status_id"),
+        "status_reason": site.get("status_reason"),
+        "created_date": site.get("created_date"),
+        "updated_at": site.get("updated_at"),
+        "updated_date": site.get("updated_date"),
+        "http_status": site.get("http_status"),
+        "html_count": site.get("html_count"),
+        "commit_count": site.get("commit_count"),
+        "latest_commit_message": site.get("latest_commit_message"),
+        "has_schedule": site.get("has_schedule"),
+        "schedule_label": site.get("schedule_label", ""),
+        "schedule_times_taipei": site.get("schedule_times_taipei", []),
+        "workflows": site.get("workflows", []),
+        "tags": site.get("tags", []),
+        "subpages": site.get("subpages", []),
+    }
+
+
+def compute_content_fingerprint(payload: dict[str, Any]) -> str:
+    """Deterministic SHA-256 fingerprint of substantive catalog data (ignores timestamps & days_since_update)."""
+    stable = {
+        "sites": [canonical_site_view(s) for s in sorted(payload.get("sites", []), key=lambda x: x.get("id", ""))],
+        "excluded_repos": sorted(payload.get("excluded_repos", []), key=lambda x: x.get("repo", "")),
+        "themes": payload.get("themes", []),
+        "natures": payload.get("natures", []),
+    }
+    blob = json.dumps(stable, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def compute_catalog_diff(previous: dict[str, Any] | None, current: dict[str, Any]) -> dict[str, Any]:
+    """Compare previous and current site catalogs and return structured change summary."""
+    prev_sites = {s["id"]: s for s in (previous or {}).get("sites", [])}
+    curr_sites = {s["id"]: s for s in current.get("sites", [])}
+
+    added: list[dict[str, str]] = []
+    removed: list[dict[str, str]] = []
+    updated: list[dict[str, str]] = []
+    status_changed: list[dict[str, str]] = []
+
+    for sid, s in curr_sites.items():
+        if sid not in prev_sites:
+            added.append({"id": sid, "name": s["name"], "url": s["url"]})
+            continue
+        p = prev_sites[sid]
+        if p.get("status_id") != s.get("status_id"):
+            status_changed.append(
+                {
+                    "id": sid,
+                    "name": s["name"],
+                    "from": p.get("status_label", p.get("status_id", "")),
+                    "to": s.get("status_label", s.get("status_id", "")),
+                }
+            )
+        if canonical_site_view(p) != canonical_site_view(s):
+            updated.append(
+                {
+                    "id": sid,
+                    "name": s["name"],
+                    "updated_date": s.get("updated_date", ""),
+                    "commit_message": s.get("latest_commit_message", ""),
+                }
+            )
+
+    for sid, p in prev_sites.items():
+        if sid not in curr_sites:
+            removed.append({"id": sid, "name": p.get("name", sid)})
+
+    prev_fp = compute_content_fingerprint(previous) if previous else ""
+    curr_fp = compute_content_fingerprint(current)
+    has_changes = (previous is None) or (prev_fp != curr_fp)
+
+    return {
+        "has_changes": has_changes,
+        "previous_fingerprint": prev_fp[:12],
+        "current_fingerprint": curr_fp[:12],
+        "added": added,
+        "updated": updated,
+        "status_changed": status_changed,
+        "removed": removed,
+    }
+
+
+def record_sync_history(
+    history: list[dict[str, Any]],
+    entry: dict[str, Any],
+    *,
+    strict_no_duplicate_slot: bool = False,
+) -> list[dict[str, Any]]:
+    """
+    Insert a dual-slot sync history record with strict (date, slot) deduplication.
+    - When strict_no_duplicate_slot=True, raises ValueError if (date, slot) already exists.
+    - Otherwise updates the existing (date, slot) entry cleanly (idempotent manual re-runs).
+    """
+    key = (entry["date"], entry["slot"])
+    out: list[dict[str, Any]] = []
+    replaced = False
+    for item in history:
+        if (item.get("date"), item.get("slot")) == key:
+            if strict_no_duplicate_slot:
+                raise ValueError(f"Duplicate sync slot entry detected: {entry['id']} ({key[0]} {key[1]})")
+            out.append(entry)
+            replaced = True
+        else:
+            out.append(item)
+    if not replaced:
+        out.insert(0, entry)
+    out.sort(key=lambda x: (x.get("date", ""), 1 if x.get("slot") == "pm" else 0), reverse=True)
+    return out[:MAX_HISTORY_ENTRIES]
+
+
+def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any]:
     cfg = load_overrides()
     editing_window = int(cfg.get("editing_window_days", 14))
     exclude_repos = set(cfg.get("exclude_repos", []))
@@ -443,6 +635,7 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
 
     now_utc = datetime.now(timezone.utc)
     now_tpe = now_utc.astimezone(TAIPEI_TZ)
+    slot_info = resolve_slot(now_tpe, requested_slot)
 
     repos = fetch_all_repos(owner)
     sites: list[dict[str, Any]] = []
@@ -468,7 +661,6 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
         has_pages = bool(r.get("has_pages"))
         homepage = (r.get("homepage") or "").strip()
 
-        # Candidate public URL
         live_url = ""
         if has_pages:
             if homepage.startswith("https://") and "github.com" not in homepage:
@@ -509,13 +701,22 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
         theme_id = ov.get("theme_id") or classify_theme(blob)
         nature_id = ov.get("nature_id") or classify_nature(blob, wf_info["has_schedule"])
 
+        # Detect automated daily sync from repo description/workflow even if driven externally (e.g. local scheduler)
+        local_auto_hint = bool(re.search(r"每日\s*\d{1,2}:\d{2}\s*自動", repo_desc + " " + summary))
+        effective_schedule = wf_info["has_schedule"] or local_auto_hint
+        effective_schedule_label = wf_info["schedule_label"]
+        if not effective_schedule_label and local_auto_hint:
+            m_t = re.search(r"每日\s*(\d{1,2}:\d{2})", repo_desc + " " + summary)
+            effective_schedule_label = f"每日 {m_t.group(1)} 自動同步" if m_t else "每日自動同步"
+
         created_iso = r.get("created_at") or ""
         pushed_iso = commit_stats["latest_date"] or r.get("pushed_at") or r.get("updated_at") or ""
 
         status_id, status_reason, days_ago = compute_status(
             now_utc=now_utc,
             pushed_iso=pushed_iso,
-            has_schedule=wf_info["has_schedule"],
+            has_schedule=effective_schedule,
+            schedule_label=effective_schedule_label,
             open_prs=open_prs,
             commit_count=commit_stats["count"],
             latest_commit_msg=commit_stats["latest_message"],
@@ -525,7 +726,6 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
 
         subpages = build_subpages(owner, name, live_url, html_files, display_name)
 
-        # Special expansion for interactive-hub/pages.json
         hub_promoted_entries: list[dict[str, Any]] = []
         if name == "interactive-hub":
             try:
@@ -535,7 +735,6 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
                     rel_path = page.get("path", "")
                     if not slug or not rel_path:
                         continue
-                    # Clean directory URL if ends with /index.html
                     page_dir = rel_path[:-10] if rel_path.endswith("index.html") else rel_path
                     page_url = live_url.rstrip("/") + "/" + page_dir.lstrip("/")
                     page_title = page.get("title") or slug
@@ -549,6 +748,7 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
                                 now_utc=now_utc,
                                 pushed_iso=sub_iso,
                                 has_schedule=False,
+                                schedule_label="",
                                 open_prs=0,
                                 commit_count=commit_stats["count"],
                                 latest_commit_msg=commit_stats["latest_message"],
@@ -585,6 +785,8 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
                                     "latest_commit_message": f"收錄於 interactive-hub（{page.get('category', '互動網頁')}）",
                                     "language": "HTML",
                                     "has_schedule": False,
+                                    "schedule_label": "",
+                                    "schedule_times_taipei": [],
                                     "workflows": [],
                                     "tags": sub_ov.get("tags") or page.get("tags") or [],
                                     "subpages": [],
@@ -622,7 +824,9 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
                 "commit_count": commit_stats["count"],
                 "latest_commit_message": commit_stats["latest_message"],
                 "language": r.get("language") or "HTML",
-                "has_schedule": wf_info["has_schedule"],
+                "has_schedule": effective_schedule,
+                "schedule_label": effective_schedule_label,
+                "schedule_times_taipei": wf_info["schedule_times_taipei"],
                 "workflows": wf_info["workflow_names"],
                 "tags": ov.get("tags") or (r.get("topics") or [])[:4],
                 "subpages": subpages,
@@ -631,10 +835,8 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
         )
         sites.extend(hub_promoted_entries)
 
-    # Sort default: updated_at descending, then name
     sites.sort(key=lambda s: (s["updated_date"], s["created_date"], s["name"]), reverse=True)
 
-    # Compute summary stats
     total_html_pages = sum(s["html_count"] for s in sites if not s["is_subsite"])
     status_counts = {
         "editing": sum(1 for s in sites if s["status_id"] == "editing"),
@@ -644,9 +846,14 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
     theme_counts = {t["id"]: sum(1 for s in sites if s["theme_id"] == t["id"]) for t in THEMES}
     nature_counts = {n["id"]: sum(1 for s in sites if s["nature_id"] == n["id"]) for n in NATURES}
 
-    return {
+    payload: dict[str, Any] = {
         "owner": owner,
         "portal_url": f"https://{owner.lower()}.github.io/",
+        "sync_id": slot_info["sync_id"],
+        "sync_date": slot_info["date"],
+        "sync_slot": slot_info["slot"],
+        "sync_slot_label": slot_info["label"],
+        "sync_schedule_display": "每日 08:30 晨間 & 15:30 午後（台北時間）",
         "generated_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_at_taipei": now_tpe.strftime("%Y-%m-%d %H:%M"),
         "editing_window_days": editing_window,
@@ -665,16 +872,18 @@ def scan_all_sites(owner: str) -> dict[str, Any]:
         "sites": sites,
         "excluded_repos": excluded,
     }
+    payload["content_fingerprint"] = compute_content_fingerprint(payload)
+    return payload
 
 
-def render_readme(payload: dict[str, Any]) -> str:
+def render_readme(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     stats = payload["stats"]
     lines = [
         "# LOHASTAIWAN 數位作品與公開網頁總覽",
         "",
         f"> **線上總站**：[{payload['portal_url']}]({payload['portal_url']})  ",
-        f"> **最後自動同步（台北時間）**：`{payload['generated_at_taipei']}`  ",
-        f"> **每日排程**：GitHub Actions 每日上午 `08:30 (Asia/Taipei)` 自動掃描全帳號公開 HTML 專案並即時更新。",
+        f"> **最後實質同步（台北時間）**：`{payload['generated_at_taipei']}`（`{payload['sync_id']}` · {payload['sync_slot_label']}）  ",
+        "> **雙時段自動排程**：GitHub Actions 每日 **`08:30 晨間`** 與 **`15:30 午後`（Asia/Taipei）** 自動掃描全帳號公開 HTML 專案，僅在偵測到實質變動時提交更新（零空時間戳 Commit）。",
         "",
         "## 總覽統計",
         "",
@@ -699,26 +908,54 @@ def render_readme(payload: dict[str, Any]) -> str:
             )
         lines.append("")
 
+    if history:
+        lines.append("## 近期雙時段同步異動紀錄")
+        lines.append("")
+        lines.append("| 同步期次 | 台北時間 | 公開網站數 | 異動摘要 |")
+        lines.append("| :--- | :---: | :---: | :--- |")
+        for item in history[:10]:
+            ch = item.get("changes", {})
+            parts = []
+            if ch.get("added"):
+                parts.append(f"新增 {len(ch['added'])} 站")
+            if ch.get("updated"):
+                parts.append(f"更新 {len(ch['updated'])} 站")
+            if ch.get("status_changed"):
+                parts.append(f"狀態變更 {len(ch['status_changed'])} 站")
+            if ch.get("removed"):
+                parts.append(f"移除 {len(ch['removed'])} 站")
+            summary_txt = "、".join(parts) if parts else "基準同步"
+            lines.append(
+                f"| `{item.get('id')}`（{item.get('slot_label', '')}） | `{item.get('synced_at_taipei', '')}` | {item.get('published_sites', '')} | {summary_txt} |"
+            )
+        lines.append("")
+
     lines.extend(
         [
             "---",
             "",
             "## 自動化維護機制",
             "",
-            "1. **GitHub Actions 每日排程**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30` 自動執行 `python3 scripts/scan_published_sites.py`，重新檢視所有倉庫、驗證 HTTP 200 狀態、更新 `data/sites.json` 與本 `README.md` 並部署至 GitHub Pages。",
-            "2. **客製化覆寫**：如需手動指定網站顯示名稱、主題分類或鎖定「已完成／編修中」狀態，可直接編輯 `data/overrides.json`。",
+            "1. **GitHub Actions 雙時段排程**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30`（晨間版）與 `15:30`（午後版）自動執行 `python3 scripts/scan_published_sites.py`，重新檢視所有倉庫、驗證 HTTP 200 狀態，並比對內容指紋——無實質異動時絕不產生空時間戳 Commit。",
+            "2. **手動補跑與時段指定**：於 GitHub Actions 支援 `workflow_dispatch`，可指定 `target_slot`（`auto` / `am` / `pm`）、`dry_run` 或 `force_update`。",
+            "3. **客製化覆寫**：如需手動指定網站顯示名稱、主題分類或鎖定「已完成／編修中」狀態，可直接編輯 `data/overrides.json`。",
             "",
         ]
     )
     return "\n".join(lines)
 
 
-def validate_payload(payload: dict[str, Any]) -> list[str]:
+def validate_payload(payload: dict[str, Any], history: list[dict[str, Any]] | None = None) -> list[str]:
     errors: list[str] = []
     sites = payload.get("sites", [])
     if not isinstance(sites, list) or not sites:
         errors.append("sites list is empty")
         return errors
+
+    if payload.get("sync_slot") not in ("am", "pm"):
+        errors.append(f"Invalid sync_slot: {payload.get('sync_slot')}")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}-(am|pm)$", payload.get("sync_id", "")):
+        errors.append(f"Invalid sync_id: {payload.get('sync_id')}")
 
     seen_urls: set[str] = set()
     seen_ids: set[str] = set()
@@ -742,14 +979,26 @@ def validate_payload(payload: dict[str, Any]) -> list[str]:
         if s.get("status_id") not in ("editing", "automated", "completed"):
             errors.append(f"Invalid status_id for {sid}: {s.get('status_id')}")
 
+    if history is not None:
+        seen_slots: set[tuple[str, str]] = set()
+        for h in history:
+            key = (h.get("date", ""), h.get("slot", ""))
+            if not date_re.match(key[0]) or key[1] not in ("am", "pm"):
+                errors.append(f"Invalid history entry key: {key}")
+            elif key in seen_slots:
+                errors.append(f"Duplicate (date, slot) in sync_history: {key}")
+            seen_slots.add(key)
+
     return errors
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Scan LOHASTAIWAN published HTML sites.")
+    parser = argparse.ArgumentParser(description="Scan LOHASTAIWAN published HTML sites (dual-slot 08:30 & 15:30).")
     parser.add_argument("--owner", default=OWNER, help="GitHub username to scan")
+    parser.add_argument("--slot", default=os.environ.get("TARGET_SLOT", "auto"), choices=["auto", "am", "pm"], help="Sync time slot")
     parser.add_argument("--dry-run", action="store_true", help="Scan and validate without writing files")
-    parser.add_argument("--self-test", action="store_true", help="Validate existing data/sites.json")
+    parser.add_argument("--force", action="store_true", help="Write output files even if no substantive catalog diff")
+    parser.add_argument("--self-test", action="store_true", help="Validate existing data/sites.json and data/sync_history.json")
     args = parser.parse_args()
 
     if args.self_test:
@@ -757,34 +1006,83 @@ def main() -> int:
             print("ERROR: data/sites.json does not exist.", file=sys.stderr)
             return 1
         data = json.loads(OUTPUT_JSON_PATH.read_text(encoding="utf-8"))
-        errs = validate_payload(data)
+        history = load_sync_history()
+        errs = validate_payload(data, history)
         if errs:
             print("SELF-TEST FAILED:", *errs, sep="\n  - ", file=sys.stderr)
             return 1
-        print(f"SELF-TEST PASSED: {len(data['sites'])} published sites verified.")
+        print(
+            f"SELF-TEST PASSED: {len(data['sites'])} published sites, "
+            f"{len(history)} sync history entries verified (latest={data.get('sync_id')})."
+        )
         return 0
 
-    payload = scan_all_sites(args.owner)
-    errs = validate_payload(payload)
+    previous = load_existing_sites()
+    history = load_sync_history()
+    payload = scan_all_sites(args.owner, requested_slot=args.slot)
+    diff = compute_catalog_diff(previous, payload)
+
+    errs = validate_payload(payload, history)
     if errs:
         print("VALIDATION FAILED:", *errs, sep="\n  - ", file=sys.stderr)
         return 1
 
     if args.dry_run:
-        print(json.dumps(payload["stats"], ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "sync_id": payload["sync_id"],
+                    "sync_slot_label": payload["sync_slot_label"],
+                    "has_changes": diff["has_changes"],
+                    "stats": payload["stats"],
+                    "diff": diff,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
 
+    if not diff["has_changes"] and not args.force and SYNC_HISTORY_PATH.exists():
+        print(
+            f"NO CHANGES DETECTED ({payload['sync_id']} · {payload['generated_at_taipei']} Taipei): "
+            f"fingerprint={diff['current_fingerprint']} unchanged — skipped writing to avoid empty timestamp commit."
+        )
+        return 0
+
+    history_entry = {
+        "id": payload["sync_id"],
+        "date": payload["sync_date"],
+        "slot": payload["sync_slot"],
+        "slot_label": payload["sync_slot_label"],
+        "synced_at_taipei": payload["generated_at_taipei"],
+        "published_sites": payload["stats"]["published_sites"],
+        "total_html_files": payload["stats"]["total_html_files"],
+        "fingerprint": diff["current_fingerprint"],
+        "changes": {
+            "added": diff["added"],
+            "updated": diff["updated"][:10],
+            "status_changed": diff["status_changed"],
+            "removed": diff["removed"],
+        },
+    }
+    updated_history = record_sync_history(history, history_entry, strict_no_duplicate_slot=False)
+    payload["recent_syncs"] = updated_history[:12]
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    # Only update timestamps if actual site catalog changed OR file does not exist?
-    # Always write fresh timestamp so user knows daily scan ran successfully!
     OUTPUT_JSON_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    README_PATH.write_text(render_readme(payload), encoding="utf-8")
+    SYNC_HISTORY_PATH.write_text(
+        json.dumps({"updated_at_taipei": payload["generated_at_taipei"], "entries": updated_history}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    README_PATH.write_text(render_readme(payload, updated_history), encoding="utf-8")
 
     st = payload["stats"]
     print(
-        f"SYNC OK ({payload['generated_at_taipei']} Taipei): "
+        f"SYNC OK ({payload['sync_id']} · {payload['generated_at_taipei']} Taipei): "
         f"{st['published_sites']} published sites / {st['total_html_files']} HTML files "
-        f"(editing={st['by_status']['editing']}, automated={st['by_status']['automated']}, completed={st['by_status']['completed']})"
+        f"(editing={st['by_status']['editing']}, automated={st['by_status']['automated']}, completed={st['by_status']['completed']}) "
+        f"| diff: +{len(diff['added'])} ~{len(diff['updated'])} -{len(diff['removed'])}"
     )
     return 0
 

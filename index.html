@@ -31,11 +31,12 @@
         <span class="brand-sub">WEB ARCHIVE</span>
       </a>
       <div class="topbar-actions">
-        <div class="sync-meta" id="sync-meta" title="每日由 GitHub Actions 自動掃描更新">
-          <span class="sync-label">最後同步</span>
+        <div class="sync-meta" id="sync-meta" title="每日 08:30 晨間與 15:30 午後由 GitHub Actions 自動掃描比對">
+          <span class="sync-label">最後異動同步</span>
           <time class="mono" id="last-sync-time">載入中…</time>
+          <span class="slot-pill" id="last-sync-slot" hidden></span>
         </div>
-        <a class="icon-link" href="https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/actions" target="_blank" rel="noopener noreferrer" title="檢視每日排程執行紀錄">
+        <a class="icon-link" href="https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/actions" target="_blank" rel="noopener noreferrer" title="檢視每日雙時段排程執行紀錄">
           排程紀錄
         </a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切換深淺色主題" title="切換深淺色主題">
@@ -49,10 +50,10 @@
     <!-- Editorial Masthead -->
     <section class="masthead" aria-labelledby="page-title">
       <div class="masthead-copy">
-        <p class="eyebrow mono">AUTOMATED PORTFOLIO INDEX &middot; DAILY 08:30 TAIPEI</p>
+        <p class="eyebrow mono">AUTOMATED PORTFOLIO INDEX &middot; DAILY 08:30 &amp; 15:30 TAIPEI</p>
         <h1 id="page-title" class="masthead-title">數位作品與公開網頁總覽</h1>
         <p class="masthead-lead">
-          每日自動檢視所有專案倉庫，收錄具備 HTML 並已公開發佈之線上網站，依<strong>主題領域</strong>、<strong>網站性質</strong>與<strong>已完成／編修中狀態</strong>清晰歸檔，便於一眼掌握全站脈絡與更新節奏。
+          每日上午 <strong>08:30 晨間</strong>與下午 <strong>15:30 午後</strong>自動檢視所有專案倉庫，收錄具備 HTML 並已公開發佈之線上網站，依<strong>主題領域</strong>、<strong>網站性質</strong>與<strong>已完成／編修中狀態</strong>清晰歸檔，無異動時不產生多餘提交。
         </p>
       </div>
 
@@ -70,7 +71,7 @@
         <button type="button" class="ledger-item" data-status-filter="automated" id="stat-btn-automated">
           <span class="ledger-value mono is-automated" id="stat-automated">--</span>
           <span class="ledger-label">每日自動運行</span>
-          <span class="ledger-sub">排程定時產出</span>
+          <span class="ledger-sub">單／雙時段排程</span>
         </button>
         <button type="button" class="ledger-item" data-status-filter="completed" id="stat-btn-completed">
           <span class="ledger-value mono is-completed" id="stat-completed">--</span>
@@ -152,12 +153,16 @@
     <footer class="site-footer">
       <div class="footer-grid">
         <div>
-          <p class="footer-title">自動化盤點與分類規則</p>
+          <p class="footer-title">雙時段自動化盤點與分類規則</p>
           <p class="footer-text">
-            每日上午 <span class="mono">08:30 (Asia/Taipei)</span> 由 GitHub Actions 自動掃描 <a href="https://github.com/LOHASTAIWAN" target="_blank" rel="noopener noreferrer">LOHASTAIWAN</a> 帳號下所有公開專案，即時檢測 HTML 頁面與 <span class="mono">HTTP 200</span> 線上狀態，並依據排程工作流與近 14 日提交紀錄自動判別「每日自動運行」、「近期編修中」與「已穩定完成」。
+            每日上午 <span class="mono">08:30</span>（晨間版）與下午 <span class="mono">15:30</span>（午後版，<span class="mono">Asia/Taipei</span>）由 GitHub Actions 自動掃描 <a href="https://github.com/LOHASTAIWAN" target="_blank" rel="noopener noreferrer">LOHASTAIWAN</a> 帳號下所有公開專案，即時檢測 HTML 頁面與 <span class="mono">HTTP 200</span> 線上狀態，並採內容指紋比對——僅於有實質異動時寫入紀錄與部署，杜絕空時間戳提交。
           </p>
         </div>
         <div class="footer-right">
+          <details class="excluded-details" id="sync-history-details">
+            <summary id="sync-history-summary">檢視近期雙時段同步異動紀錄</summary>
+            <ul class="sync-history-list" id="sync-history-list"></ul>
+          </details>
           <details class="excluded-details" id="excluded-details">
             <summary id="excluded-summary">檢視未列入之倉庫（Fork / 尚未發佈網頁）</summary>
             <ul class="excluded-list" id="excluded-list"></ul>

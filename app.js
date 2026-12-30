@@ -14,6 +14,7 @@
 
   const els = {
     lastSync: document.getElementById("last-sync-time"),
+    lastSyncSlot: document.getElementById("last-sync-slot"),
     themeToggle: document.getElementById("theme-toggle"),
     themeToggleLabel: document.getElementById("theme-toggle-label"),
     statTotal: document.getElementById("stat-total"),
@@ -34,6 +35,8 @@
     resultSummary: document.getElementById("result-summary"),
     resetBtn: document.getElementById("reset-filters"),
     contentRoot: document.getElementById("content-root"),
+    syncHistorySummary: document.getElementById("sync-history-summary"),
+    syncHistoryList: document.getElementById("sync-history-list"),
     excludedSummary: document.getElementById("excluded-summary"),
     excludedList: document.getElementById("excluded-list"),
     footerMeta: document.getElementById("footer-meta"),
@@ -58,6 +61,27 @@
     toastTimer = setTimeout(() => {
       els.toast.hidden = true;
     }, 2200);
+  }
+
+  /** Compute days since update dynamically in Taipei date space so it stays fresh even with zero empty commits. */
+  function computeLiveDaysSince(site) {
+    const dateStr = site.updated_date;
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      return Number.isFinite(site.days_since_update) ? site.days_since_update : 0;
+    }
+    try {
+      const nowTpeStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+      const msPerDay = 86400000;
+      const diff = Math.floor((Date.parse(nowTpeStr + "T00:00:00Z") - Date.parse(dateStr + "T00:00:00Z")) / msPerDay);
+      return Math.max(0, Number.isFinite(diff) ? diff : site.days_since_update || 0);
+    } catch (e) {
+      return Number.isFinite(site.days_since_update) ? site.days_since_update : 0;
+    }
   }
 
   function formatRelativeDays(days) {
@@ -91,6 +115,52 @@
     });
   }
 
+  function readQueryParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const validThemes = new Set(["all", ...(state.data.themes || []).map((t) => t.id)]);
+      const validNatures = new Set(["all", ...(state.data.natures || []).map((n) => n.id)]);
+      const validStatuses = new Set(["all", "editing", "automated", "completed"]);
+      const validSorts = new Set(["updated_desc", "created_desc", "created_asc", "commits_desc", "name_asc"]);
+
+      const t = params.get("theme");
+      const n = params.get("nature");
+      const s = params.get("status");
+      const sort = params.get("sort");
+      const v = params.get("view");
+      const q = params.get("q");
+      const g = params.get("group");
+
+      if (t && validThemes.has(t)) state.theme = t;
+      if (n && validNatures.has(n)) state.nature = n;
+      if (s && validStatuses.has(s)) state.status = s;
+      if (sort && validSorts.has(sort)) state.sort = sort;
+      if (v === "table" || v === "gallery") state.view = v;
+      if (q) {
+        state.query = q;
+        els.searchInput.value = q;
+      }
+      if (g === "0") state.groupByTheme = false;
+    } catch (e) {}
+  }
+
+  function syncUrlParams() {
+    try {
+      const params = new URLSearchParams();
+      if (state.theme !== "all") params.set("theme", state.theme);
+      if (state.nature !== "all") params.set("nature", state.nature);
+      if (state.status !== "all") params.set("status", state.status);
+      if (state.sort !== "updated_desc") params.set("sort", state.sort);
+      if (state.view !== "gallery") params.set("view", state.view);
+      if (!state.groupByTheme) params.set("group", "0");
+      if (state.query.trim()) params.set("q", state.query.trim());
+
+      const qs = params.toString();
+      const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, "", target);
+    } catch (e) {}
+  }
+
   function copyUrl(url, name) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(
@@ -118,10 +188,26 @@
     document.body.removeChild(ta);
   }
 
+  function formatSyncChanges(ch) {
+    if (!ch) return "基準同步";
+    const parts = [];
+    if (ch.added && ch.added.length) parts.push(`新增 ${ch.added.length} 站（${ch.added.map((x) => x.name).slice(0, 2).join("、")}）`);
+    if (ch.updated && ch.updated.length) parts.push(`更新 ${ch.updated.length} 站`);
+    if (ch.status_changed && ch.status_changed.length) parts.push(`狀態變更 ${ch.status_changed.length} 站`);
+    if (ch.removed && ch.removed.length) parts.push(`移除 ${ch.removed.length} 站`);
+    return parts.length ? parts.join(" · ") : "基準同步";
+  }
+
   function renderControlsMetadata() {
-    const { stats, themes, natures, generated_at_taipei, excluded_repos } = state.data;
+    const { stats, themes, natures, generated_at_taipei, sync_slot, sync_slot_label, sync_id, excluded_repos, recent_syncs } = state.data;
 
     els.lastSync.textContent = `${generated_at_taipei} TPE`;
+    if (sync_slot_label && els.lastSyncSlot) {
+      els.lastSyncSlot.textContent = sync_slot_label;
+      els.lastSyncSlot.className = `slot-pill is-${sync_slot === "pm" ? "pm" : "am"}`;
+      els.lastSyncSlot.hidden = false;
+    }
+
     els.statTotal.textContent = String(stats.published_sites);
     els.statHtmlCount.textContent = `${stats.total_html_files} 份 HTML`;
     els.statEditing.textContent = String(stats.by_status.editing);
@@ -145,13 +231,35 @@
     );
     els.natureSelect.innerHTML = natureOptions.join("");
 
+    // Recent dual-slot sync history
+    const history = Array.isArray(recent_syncs) ? recent_syncs : [];
+    els.syncHistorySummary.textContent = `近期雙時段同步異動紀錄（共 ${history.length} 筆實質更新）`;
+    els.syncHistoryList.innerHTML = history.length
+      ? history
+          .slice(0, 8)
+          .map((item) => {
+            const slotCls = item.slot === "pm" ? "is-pm" : "is-am";
+            return `
+              <li class="sync-history-item">
+                <span class="sync-history-head">
+                  <span class="mono">${escapeHtml(item.date)}</span>
+                  <span class="slot-pill ${slotCls}">${escapeHtml(item.slot_label || item.slot)}</span>
+                  <span class="mono">${escapeHtml(item.published_sites)} 站</span>
+                </span>
+                <span class="sync-history-desc">${escapeHtml(formatSyncChanges(item.changes))}</span>
+              </li>
+            `;
+          })
+          .join("")
+      : `<li class="sync-history-desc">尚無歷史異動紀錄</li>`;
+
     // Excluded repos
     els.excludedSummary.textContent = `檢視未列入之倉庫（共 ${excluded_repos.length} 個：Fork / 尚未發佈網頁 / 總站本身）`;
     els.excludedList.innerHTML = excluded_repos
       .map((item) => `<li><span class="mono">${escapeHtml(item.repo)}</span> — ${escapeHtml(item.reason)}</li>`)
       .join("");
 
-    els.footerMeta.textContent = `SCANNED ${stats.total_scanned_repos} REPOS · PUBLISHED ${stats.published_sites} SITES · UPDATED ${generated_at_taipei} UTC+8`;
+    els.footerMeta.textContent = `SYNC ${sync_id || ""} · SCANNED ${stats.total_scanned_repos} REPOS · PUBLISHED ${stats.published_sites} SITES · ${generated_at_taipei} UTC+8`;
   }
 
   function getFilteredSites() {
@@ -169,6 +277,7 @@
           site.theme_label,
           site.nature_label,
           site.status_label,
+          site.schedule_label,
           site.latest_commit_message,
           (site.tags || []).join(" "),
           subText,
@@ -193,6 +302,7 @@
 
   function renderCard(site, showThemeInline) {
     const statusClass = `is-${site.status_id}`;
+    const liveDays = computeLiveDaysSince(site);
     const tagsHtml = (site.tags || [])
       .slice(0, 3)
       .map((tag) => `<span class="tag-item">${escapeHtml(tag)}</span>`)
@@ -213,7 +323,8 @@
         </details>`
       : "";
 
-    const commitDisplay = site.has_schedule ? "每日排程" : `${site.commit_count} 次`;
+    const activityMain = site.has_schedule ? site.schedule_label || "每日排程" : `${site.commit_count} 次提交`;
+    const activitySub = site.has_schedule ? `累計 ${site.commit_count} 次 · HTTP ${site.http_status}` : `HTTP ${site.http_status}`;
 
     return `
       <article class="site-card" data-site-id="${escapeHtml(site.id)}">
@@ -247,12 +358,12 @@
           <div class="date-cell">
             <span class="date-k">最後更新</span>
             <span class="date-v">${escapeHtml(site.updated_date)}</span>
-            <span class="date-rel">${escapeHtml(formatRelativeDays(site.days_since_update))}</span>
+            <span class="date-rel">${escapeHtml(formatRelativeDays(liveDays))}</span>
           </div>
           <div class="date-cell">
-            <span class="date-k">開發動態</span>
-            <span class="date-v">${escapeHtml(commitDisplay)}</span>
-            <span class="date-rel">HTTP ${escapeHtml(site.http_status)}</span>
+            <span class="date-k">運行／動態</span>
+            <span class="date-v">${escapeHtml(activityMain)}</span>
+            <span class="date-rel">${escapeHtml(activitySub)}</span>
           </div>
         </div>
 
@@ -284,7 +395,7 @@
       return `<div class="card-grid">${sites.map((s) => renderCard(s, state.theme === "all")).join("")}</div>`;
     }
 
-    const sections = state.data.themes
+    return state.data.themes
       .map((theme) => {
         const group = sites.filter((s) => s.theme_id === theme.id);
         if (!group.length) return "";
@@ -305,14 +416,14 @@
         `;
       })
       .join("");
-
-    return sections;
   }
 
   function renderTable(sites) {
     const rows = sites
       .map((site) => {
         const shortUrl = site.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+        const liveDays = computeLiveDaysSince(site);
+        const schedText = site.has_schedule ? site.schedule_label || "每日排程" : `${site.commit_count} 次`;
         return `
           <tr>
             <td>
@@ -332,9 +443,9 @@
             <td class="mono">${escapeHtml(site.created_date)}</td>
             <td>
               <div class="mono">${escapeHtml(site.updated_date)}</div>
-              <div class="date-rel">${escapeHtml(formatRelativeDays(site.days_since_update))}</div>
+              <div class="date-rel">${escapeHtml(formatRelativeDays(liveDays))}</div>
             </td>
-            <td class="mono">${site.has_schedule ? "每日排程" : `${site.commit_count} 次`}</td>
+            <td class="mono">${escapeHtml(schedText)}</td>
             <td>
               <div class="tbl-actions">
                 <a class="tbl-link" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">開啟 ↗</a>
@@ -395,6 +506,7 @@
   function render() {
     if (!state.data) return;
     syncControlStates();
+    syncUrlParams();
     const sites = getFilteredSites();
     const total = state.data.stats.published_sites;
 
@@ -503,6 +615,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
       renderControlsMetadata();
+      readQueryParams();
       render();
     } catch (err) {
       els.contentRoot.innerHTML = `

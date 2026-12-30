@@ -1081,6 +1081,63 @@ a {
   gap: 4px;
 }
 
+.slot-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+.slot-pill.is-am {
+  color: var(--automated-fg);
+  border-color: color-mix(in srgb, var(--automated-fg) 35%, transparent);
+}
+
+.slot-pill.is-pm {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.sync-history-list {
+  margin: 10px 0 2px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--ink-secondary);
+}
+
+.sync-history-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.sync-history-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sync-history-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+
+.sync-history-desc {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
 .footer-meta {
   margin: 0;
   font-size: 0.75rem;

@@ -13,8 +13,8 @@
       "display_name": "全球每日 AI Agent 實戰點子日報",
       "theme_id": "ai-tools",
       "nature_id": "automated-intel",
-      "summary": "每日上午 08:00 自動搜尋全球五國五業 AI Agent 真實落地案例，搭配社群熱議驗證與即插即用 System Prompt／SKILL.md 演練沙盒。",
-      "tags": ["每日 08:00 自動更新", "SKILL.md", "跨國案例"]
+      "summary": "每日上午 08:00 與下午 15:00 雙時段自動搜尋全球五國五業 AI Agent 真實落地案例（一日共 10 案嚴格跨刊去重），附社群熱議驗證與即插即用 System Prompt／SKILL.md 演練沙盒。",
+      "tags": ["每日 08:00 / 15:00 雙刊", "SKILL.md", "跨國案例"]
     },
     "finance-intel-agent": {
       "display_name": "Buy-Side 財經戰略情報終端",
@@ -22,6 +22,20 @@
       "nature_id": "automated-intel",
       "summary": "美台韓科技供應鏈與總體經濟高信噪比情報系統，整合三層漏斗評分、Gemini Grounding、Google Sheets 去重庫與每日晨報。",
       "tags": ["每日自動晨報", "美台韓供應鏈", "總體經濟"]
+    },
+    "gemini-archive": {
+      "display_name": "Gemini 對話紀錄互動式知識庫",
+      "theme_id": "ai-tools",
+      "nature_id": "automated-intel",
+      "summary": "結合本地 Playwright 增量抓取、雙格式 JSON 相容與隱私過濾機制，每日 21:40 自動同步至 GitHub Pages 的互動式 Gemini 知識檢索庫。",
+      "tags": ["每日自動同步", "Gemini 知識庫", "增量歸檔"]
+    },
+    "gemini-chat-archive": {
+      "display_name": "Gemini & Antigravity 全對話時間軸彙整庫",
+      "theme_id": "ai-tools",
+      "nature_id": "automated-intel",
+      "summary": "整合前端 AES-256-GCM 加密鎖、依日期時間／來源／專案智慧分類與雙軌排程同步，每日 22:00 自動更新的跨平台對話時間軸。",
+      "tags": ["AES-256 加密鎖", "每日自動同步", "時間軸彙整"]
     },
     "us-ig-bond-dashboard": {
       "display_name": "美國投資級公司債實戰配置儀表板",

@@ -1,29 +1,34 @@
 {
   "owner": "LOHASTAIWAN",
   "portal_url": "https://lohastaiwan.github.io/",
-  "generated_at_utc": "2026-12-29T07:29:12Z",
-  "generated_at_taipei": "2026-12-29 15:29",
+  "sync_id": "2026-12-30-pm",
+  "sync_date": "2026-12-30",
+  "sync_slot": "pm",
+  "sync_slot_label": "15:30 午後",
+  "sync_schedule_display": "每日 08:30 晨間 & 15:30 午後（台北時間）",
+  "generated_at_utc": "2026-12-30T04:58:31Z",
+  "generated_at_taipei": "2026-12-30 12:58",
   "editing_window_days": 14,
   "stats": {
-    "total_scanned_repos": 19,
-    "published_sites": 17,
-    "published_repos": 15,
-    "total_html_files": 32,
+    "total_scanned_repos": 20,
+    "published_sites": 18,
+    "published_repos": 16,
+    "total_html_files": 33,
     "by_status": {
       "editing": 7,
-      "automated": 3,
+      "automated": 4,
       "completed": 7
     },
     "by_theme": {
       "finance": 3,
-      "ai-tools": 6,
+      "ai-tools": 7,
       "counseling-law": 3,
       "it-edu": 2,
       "admission-campus": 3,
       "general": 0
     },
     "by_nature": {
-      "automated-intel": 3,
+      "automated-intel": 4,
       "dashboard": 4,
       "interactive-learning": 6,
       "gamified-quest": 2,
@@ -43,7 +48,7 @@
       "label": "AI 實戰與開發工具",
       "short_label": "AI 與工具",
       "index": "02",
-      "description": "全球 AI Agent 案例策展、Antigravity 實戰指南、GitHub 操作手冊與互動作品總站。"
+      "description": "全球 AI Agent 雙刊策展、Gemini 對話知識庫、Antigravity 實戰指南與 GitHub 手冊。"
     },
     {
       "id": "counseling-law",
@@ -98,7 +103,7 @@
     {
       "id": "automated",
       "label": "每日自動運行",
-      "description": "已上線並由每日排程自動化持續更新內容"
+      "description": "已上線並由排程自動化持續更新內容"
     },
     {
       "id": "completed",
@@ -108,11 +113,48 @@
   ],
   "sites": [
     {
+      "id": "gemini-archive",
+      "repo": "gemini-archive",
+      "parent_repo": null,
+      "name": "Gemini 對話紀錄互動式知識庫",
+      "summary": "結合本地 Playwright 增量抓取、雙格式 JSON 相容與隱私過濾機制，每日 21:40 自動同步至 GitHub Pages 的互動式 Gemini 知識檢索庫。",
+      "url": "https://lohastaiwan.github.io/gemini-archive/",
+      "repo_url": "https://github.com/LOHASTAIWAN/gemini-archive",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "每日 21:40 自動同步・最後更新 2026-12-30",
+      "created_at": "2026-12-30T03:05:21Z",
+      "created_date": "2026-12-30",
+      "updated_at": "2026-12-30T03:05:50Z",
+      "updated_date": "2026-12-30",
+      "days_since_update": 0,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 1,
+      "latest_commit_message": "feat: initial gemini archive",
+      "language": "HTML",
+      "has_schedule": true,
+      "schedule_label": "每日 21:40 自動同步",
+      "schedule_times_taipei": [],
+      "workflows": [],
+      "tags": [
+        "每日自動同步",
+        "Gemini 知識庫",
+        "增量歸檔"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
       "id": "daily-ai-agent-ideas",
       "repo": "daily-ai-agent-ideas",
       "parent_repo": null,
       "name": "全球每日 AI Agent 實戰點子日報",
-      "summary": "每日上午 08:00 自動搜尋全球五國五業 AI Agent 真實落地案例，搭配社群熱議驗證與即插即用 System Prompt／SKILL.md 演練沙盒。",
+      "summary": "每日上午 08:00 與下午 15:00 雙時段自動搜尋全球五國五業 AI Agent 真實落地案例（一日共 10 案嚴格跨刊去重），附社群熱議驗證與即插即用 System Prompt／SKILL.md 演練沙盒。",
       "url": "https://lohastaiwan.github.io/daily-ai-agent-ideas/",
       "repo_url": "https://github.com/LOHASTAIWAN/daily-ai-agent-ideas",
       "theme_id": "ai-tools",
@@ -121,95 +163,30 @@
       "nature_label": "自動化情報站",
       "status_id": "automated",
       "status_label": "每日自動運行",
-      "status_reason": "GitHub Actions 每日排程運行・最後更新 2026-12-29",
+      "status_reason": "每日 08:00 / 15:00 雙時段・最後更新 2026-12-30",
       "created_at": "2026-12-28T00:42:37Z",
       "created_date": "2026-12-28",
-      "updated_at": "2026-12-29T05:27:48Z",
-      "updated_date": "2026-12-29",
+      "updated_at": "2026-12-30T04:43:26Z",
+      "updated_date": "2026-12-30",
       "days_since_update": 0,
       "http_status": 200,
       "html_count": 1,
-      "commit_count": 5,
-      "latest_commit_message": "feat(daily): publish 2026-12-29 global AI Agent 5 cases",
+      "commit_count": 8,
+      "latest_commit_message": "feat(engine): live multi-region RSS/HN harvester + Gemini 3.5/3.1 Flash-Lite fallback & auto-repair",
       "language": "Python",
       "has_schedule": true,
+      "schedule_label": "每日 08:00 / 15:00 雙時段",
+      "schedule_times_taipei": [
+        "08:00",
+        "15:00"
+      ],
       "workflows": [
-        "Daily Global AI Agent Ideas (08:00 Taipei)"
+        "Daily Global AI Agent Ideas (08:00 & 15:00 Taipei)"
       ],
       "tags": [
-        "每日 08:00 自動更新",
+        "每日 08:00 / 15:00 雙刊",
         "SKILL.md",
         "跨國案例"
-      ],
-      "subpages": [],
-      "is_subsite": false
-    },
-    {
-      "id": "gemini-chat-archive",
-      "repo": "gemini-chat-archive",
-      "parent_repo": null,
-      "name": "Gemini 對話時間軸年鑑｜LOHASTAIWAN 私人加密彙整庫",
-      "summary": "每日晚上 10:00 自動彙整檢視所有 Gemini 與 Antigravity 對話紀錄，依日期時間、來源與主題分類排版，並以 AES-256-GCM 前端加密保護隱私。",
-      "url": "https://lohastaiwan.github.io/gemini-chat-archive/",
-      "repo_url": "https://github.com/LOHASTAIWAN/gemini-chat-archive",
-      "theme_id": "ai-tools",
-      "theme_label": "AI 實戰與開發工具",
-      "nature_id": "automated-intel",
-      "nature_label": "自動化情報站",
-      "status_id": "automated",
-      "status_label": "每日自動運行",
-      "status_reason": "GitHub Actions 每日排程運行・最後更新 2026-12-28",
-      "created_at": "2026-12-28T06:50:46Z",
-      "created_date": "2026-12-28",
-      "updated_at": "2026-12-28T07:06:23Z",
-      "updated_date": "2026-12-28",
-      "days_since_update": 1,
-      "http_status": 200,
-      "html_count": 1,
-      "commit_count": 2,
-      "latest_commit_message": "feat(takeout): direct Google Takeout ZIP/TGZ auto-unzip, zh-TW timestamp & session grouping, dual Drive folder monitoring",
-      "language": "Python",
-      "has_schedule": true,
-      "workflows": [
-        "Daily Gemini Conversation Archive Sync (22:00 Taipei)"
-      ],
-      "tags": [],
-      "subpages": [],
-      "is_subsite": false
-    },
-    {
-      "id": "finance-intel-agent",
-      "repo": "finance-intel-agent",
-      "parent_repo": null,
-      "name": "Buy-Side 財經戰略情報終端",
-      "summary": "美台韓科技供應鏈與總體經濟高信噪比情報系統，整合三層漏斗評分、Gemini Grounding、Google Sheets 去重庫與每日晨報。",
-      "url": "https://lohastaiwan.github.io/finance-intel-agent/",
-      "repo_url": "https://github.com/LOHASTAIWAN/finance-intel-agent",
-      "theme_id": "finance",
-      "theme_label": "財經投資與市場情報",
-      "nature_id": "automated-intel",
-      "nature_label": "自動化情報站",
-      "status_id": "automated",
-      "status_label": "每日自動運行",
-      "status_reason": "GitHub Actions 每日排程運行・最後更新 2026-12-28",
-      "created_at": "2026-12-28T00:28:51Z",
-      "created_date": "2026-12-28",
-      "updated_at": "2026-12-28T00:40:27Z",
-      "updated_date": "2026-12-28",
-      "days_since_update": 1,
-      "http_status": 200,
-      "html_count": 1,
-      "commit_count": 2,
-      "latest_commit_message": "chore: add .gitignore and remove pycache artifacts",
-      "language": "JavaScript",
-      "has_schedule": true,
-      "workflows": [
-        "Daily Buy-Side Finance Intel Briefing"
-      ],
-      "tags": [
-        "每日自動晨報",
-        "美台韓供應鏈",
-        "總體經濟"
       ],
       "subpages": [],
       "is_subsite": false
@@ -228,18 +205,20 @@
       "nature_label": "遊戲化闖關",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "今天剛更新・累計 35 次提交",
+      "status_reason": "近期持續更新（2026-12-30）・累計 39 次提交",
       "created_at": "2026-11-04T01:04:30Z",
       "created_date": "2026-11-04",
-      "updated_at": "2026-12-28T07:39:20Z",
-      "updated_date": "2026-12-28",
+      "updated_at": "2026-12-30T04:29:58Z",
+      "updated_date": "2026-12-30",
       "days_since_update": 0,
       "http_status": 200,
       "html_count": 3,
-      "commit_count": 35,
-      "latest_commit_message": "feat: v1.8 set 50s default timer, unlock hint answer at half-time (25s) with half score, and add heart-bubble reward animation for direct no-hint answers",
+      "commit_count": 39,
+      "latest_commit_message": "fix: v2.2 migrate backend writes to Cloudflare D1 (100k writes/day, zero-lag) with read-only KV history merge to permanently eliminate KV daily limit 500 errors",
       "language": "JavaScript",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "108 課綱",
@@ -253,11 +232,93 @@
           "url": "https://lohastaiwan.github.io/cloud-search-quest/digital-footprint-quest.html"
         },
         {
-          "title": "SheetMaster 試算表與圖表特工隊",
+          "title": "試算表圖表闖關",
           "path": "sheets-quest.html",
           "url": "https://lohastaiwan.github.io/cloud-search-quest/sheets-quest.html"
         }
       ],
+      "is_subsite": false
+    },
+    {
+      "id": "gemini-chat-archive",
+      "repo": "gemini-chat-archive",
+      "parent_repo": null,
+      "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+      "summary": "整合前端 AES-256-GCM 加密鎖、依日期時間／來源／專案智慧分類與雙軌排程同步，每日 22:00 自動更新的跨平台對話時間軸。",
+      "url": "https://lohastaiwan.github.io/gemini-chat-archive/",
+      "repo_url": "https://github.com/LOHASTAIWAN/gemini-chat-archive",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "每日 22:00 排程・最後更新 2026-12-28",
+      "created_at": "2026-12-28T06:50:46Z",
+      "created_date": "2026-12-28",
+      "updated_at": "2026-12-28T07:06:23Z",
+      "updated_date": "2026-12-28",
+      "days_since_update": 1,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 2,
+      "latest_commit_message": "feat(takeout): direct Google Takeout ZIP/TGZ auto-unzip, zh-TW timestamp & session grouping, dual Drive folder monitoring",
+      "language": "Python",
+      "has_schedule": true,
+      "schedule_label": "每日 22:00 排程",
+      "schedule_times_taipei": [
+        "22:00"
+      ],
+      "workflows": [
+        "Daily Gemini Conversation Archive Sync (22:00 Taipei)"
+      ],
+      "tags": [
+        "AES-256 加密鎖",
+        "每日自動同步",
+        "時間軸彙整"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "finance-intel-agent",
+      "repo": "finance-intel-agent",
+      "parent_repo": null,
+      "name": "Buy-Side 財經戰略情報終端",
+      "summary": "美台韓科技供應鏈與總體經濟高信噪比情報系統，整合三層漏斗評分、Gemini Grounding、Google Sheets 去重庫與每日晨報。",
+      "url": "https://lohastaiwan.github.io/finance-intel-agent/",
+      "repo_url": "https://github.com/LOHASTAIWAN/finance-intel-agent",
+      "theme_id": "finance",
+      "theme_label": "財經投資與市場情報",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "每日 07:30 排程・最後更新 2026-12-28",
+      "created_at": "2026-12-28T00:28:51Z",
+      "created_date": "2026-12-28",
+      "updated_at": "2026-12-28T00:40:27Z",
+      "updated_date": "2026-12-28",
+      "days_since_update": 2,
+      "http_status": 200,
+      "html_count": 1,
+      "commit_count": 2,
+      "latest_commit_message": "chore: add .gitignore and remove pycache artifacts",
+      "language": "JavaScript",
+      "has_schedule": true,
+      "schedule_label": "每日 07:30 排程",
+      "schedule_times_taipei": [
+        "07:30"
+      ],
+      "workflows": [
+        "Daily Buy-Side Finance Intel Briefing"
+      ],
+      "tags": [
+        "每日自動晨報",
+        "美台韓供應鏈",
+        "總體經濟"
+      ],
+      "subpages": [],
       "is_subsite": false
     },
     {
@@ -274,7 +335,7 @@
       "nature_label": "決策分析儀表板",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "3 天前更新・累計 1 次提交",
+      "status_reason": "近期持續更新（2026-12-26）・累計 1 次提交",
       "created_at": "2026-12-26T07:13:29Z",
       "created_date": "2026-12-26",
       "updated_at": "2026-12-26T07:14:06Z",
@@ -286,6 +347,8 @@
       "latest_commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard",
       "language": "TypeScript",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "固定收益",
@@ -309,7 +372,7 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "3 天前更新・累計 12 次提交",
+      "status_reason": "近期持續更新（2026-12-26）・累計 12 次提交",
       "created_at": "2026-12-19T02:32:24Z",
       "created_date": "2026-12-19",
       "updated_at": "2026-12-26T06:31:43Z",
@@ -321,6 +384,8 @@
       "latest_commit_message": "feat(v11): mandatory login lock, strict class isolation, per-unit default-OFF Threads switches, dazzling rainbow FX + 4-way sorting, and teacher-only Google Sheets/Docs export",
       "language": "JavaScript",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "性平教育",
@@ -344,18 +409,20 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "2 天前更新・累計 38 次提交",
+      "status_reason": "近期持續更新（2026-12-26）・累計 38 次提交",
       "created_at": "2026-11-30T06:40:36Z",
       "created_date": "2026-11-30",
       "updated_at": "2026-12-26T07:35:20Z",
       "updated_date": "2026-12-26",
-      "days_since_update": 2,
+      "days_since_update": 3,
       "http_status": 200,
       "html_count": 10,
       "commit_count": 38,
       "latest_commit_message": "feat: default-open Lesson 2 & 3 cases, fix instant per-case teacher pause sync, and enrich #12/#13 anime story visuals with mosaic protection",
       "language": "JavaScript",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "法治教育",
@@ -425,18 +492,20 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "10 天前更新・累計 5 次提交",
+      "status_reason": "近期持續更新（2026-12-19）・累計 5 次提交",
       "created_at": "2026-12-19T12:00:00+08:00",
       "created_date": "2026-12-19",
       "updated_at": "2026-12-19T12:00:00+08:00",
       "updated_date": "2026-12-19",
-      "days_since_update": 10,
+      "days_since_update": 11,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 5,
       "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "Antigravity",
@@ -460,18 +529,20 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "10 天前更新・累計 5 次提交",
+      "status_reason": "近期持續更新（2026-12-19）・累計 5 次提交",
       "created_at": "2026-12-19T12:00:00+08:00",
       "created_date": "2026-12-19",
       "updated_at": "2026-12-19T12:00:00+08:00",
       "updated_date": "2026-12-19",
-      "days_since_update": 10,
+      "days_since_update": 11,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 5,
       "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "Antigravity",
@@ -495,7 +566,7 @@
       "nature_label": "共用平台與基礎設施",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "10 天前更新・累計 5 次提交",
+      "status_reason": "近期持續更新（2026-12-19）・累計 5 次提交",
       "created_at": "2026-12-05T05:33:33Z",
       "created_date": "2026-12-05",
       "updated_at": "2026-12-19T05:46:12Z",
@@ -507,6 +578,8 @@
       "latest_commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "作品子站",
@@ -541,13 +614,15 @@
       "created_date": "2026-12-02",
       "updated_at": "2026-12-02T02:15:34Z",
       "updated_date": "2026-12-02",
-      "days_since_update": 27,
+      "days_since_update": 28,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 1,
       "latest_commit_message": "feat: publish shared CYHS teacher SHA-256 auth and SSO module",
       "language": "JavaScript",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "教師驗證",
@@ -583,6 +658,8 @@
       "latest_commit_message": "Add interactive GitHub & Git guide with live publish walkthrough",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "Git / GitHub",
@@ -611,13 +688,15 @@
       "created_date": "2026-11-30",
       "updated_at": "2026-11-30T08:14:06Z",
       "updated_date": "2026-11-30",
-      "days_since_update": 28,
+      "days_since_update": 29,
       "http_status": 200,
       "html_count": 2,
       "commit_count": 1,
       "latest_commit_message": "Publish AI Market Reversal Radar dashboard (modules 0-6) with GitHub Pages entry",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "景氣循環",
@@ -652,13 +731,15 @@
       "created_date": "2026-11-13",
       "updated_at": "2026-11-13T02:19:30Z",
       "updated_date": "2026-11-13",
-      "days_since_update": 46,
+      "days_since_update": 47,
       "http_status": 200,
       "html_count": 2,
       "commit_count": 2,
       "latest_commit_message": "feat: add standalone boundary simulation page (boundary-sim.html)",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "國中輔導",
@@ -693,13 +774,15 @@
       "created_date": "2026-11-13",
       "updated_at": "2026-11-13T02:27:32Z",
       "updated_date": "2026-11-13",
-      "days_since_update": 46,
+      "days_since_update": 47,
       "http_status": 200,
       "html_count": 2,
       "commit_count": 1,
       "latest_commit_message": "feat: 115學年度中投區實用技能學程招生簡章DocuSheet完整彙編與水電科專題發布",
       "language": "Python",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "115 學年度",
@@ -741,6 +824,8 @@
       "latest_commit_message": "fix(app): 修復 setup 函式未宣告 tsaiStrategyGuide 與 appVersionInfo 變數導致 Vue 掛載渲染崩潰之問題",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "116 學年度",
@@ -769,13 +854,15 @@
       "created_date": "2026-10-29",
       "updated_at": "2026-10-29T04:37:47Z",
       "updated_date": "2026-10-29",
-      "days_since_update": 61,
+      "days_since_update": 62,
       "http_status": 200,
       "html_count": 1,
       "commit_count": 1,
       "latest_commit_message": "feat: initialize chrome tech agent 20-levels interactive game with Google Sites and GitHub Pages support",
       "language": "HTML",
       "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
       "workflows": [],
       "tags": [
         "20 關闖關",
@@ -802,6 +889,92 @@
     {
       "repo": "metube",
       "reason": "第三方 Fork 專案"
+    }
+  ],
+  "content_fingerprint": "6b6e9fecee43c4fe6d683b1c94cb8e224affd3e1b211fe2497743a093f0200c6",
+  "recent_syncs": [
+    {
+      "id": "2026-12-30-pm",
+      "date": "2026-12-30",
+      "slot": "pm",
+      "slot_label": "15:30 午後",
+      "synced_at_taipei": "2026-12-30 12:58",
+      "published_sites": 18,
+      "total_html_files": 33,
+      "fingerprint": "6b6e9fecee43",
+      "changes": {
+        "added": [
+          {
+            "id": "gemini-archive",
+            "name": "Gemini 對話紀錄互動式知識庫",
+            "url": "https://lohastaiwan.github.io/gemini-archive/"
+          }
+        ],
+        "updated": [
+          {
+            "id": "daily-ai-agent-ideas",
+            "name": "全球每日 AI Agent 實戰點子日報",
+            "updated_date": "2026-12-30",
+            "commit_message": "feat(engine): live multi-region RSS/HN harvester + Gemini 3.5/3.1 Flash-Lite fallback & auto-repair"
+          },
+          {
+            "id": "cloud-search-quest",
+            "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+            "updated_date": "2026-12-30",
+            "commit_message": "fix: v2.2 migrate backend writes to Cloudflare D1 (100k writes/day, zero-lag) with read-only KV history merge to permanently eliminate KV daily limit 500 errors"
+          },
+          {
+            "id": "gemini-chat-archive",
+            "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+            "updated_date": "2026-12-28",
+            "commit_message": "feat(takeout): direct Google Takeout ZIP/TGZ auto-unzip, zh-TW timestamp & session grouping, dual Drive folder monitoring"
+          },
+          {
+            "id": "finance-intel-agent",
+            "name": "Buy-Side 財經戰略情報終端",
+            "updated_date": "2026-12-28",
+            "commit_message": "chore: add .gitignore and remove pycache artifacts"
+          },
+          {
+            "id": "us-ig-bond-dashboard",
+            "name": "美國投資級公司債實戰配置儀表板",
+            "updated_date": "2026-12-26",
+            "commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard"
+          },
+          {
+            "id": "teen-sexed-ebook",
+            "name": "青春期談談性｜平板互動電子書與思辨教室",
+            "updated_date": "2026-12-26",
+            "commit_message": "feat(v11): mandatory login lock, strict class isolation, per-unit default-OFF Threads switches, dazzling rainbow FX + 4-way sorting, and teacher-only Google Sheets/Docs export"
+          },
+          {
+            "id": "youth-court-simulator",
+            "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+            "updated_date": "2026-12-26",
+            "commit_message": "feat: default-open Lesson 2 & 3 cases, fix instant per-case teacher pause sync, and enrich #12/#13 anime story visuals with mosaic protection"
+          },
+          {
+            "id": "interactive-hub--antigravity-guide",
+            "name": "Google Antigravity 終極實戰學院",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub--antigravity-ui-encyclopedia",
+            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub",
+            "name": "互動網頁總站（Interactive Hub）",
+            "updated_date": "2026-12-19",
+            "commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide"
+          }
+        ],
+        "status_changed": [],
+        "removed": []
+      }
     }
   ]
 }
