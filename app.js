@@ -201,7 +201,8 @@
   function renderControlsMetadata() {
     const { stats, themes, natures, generated_at_taipei, sync_slot, sync_slot_label, sync_id, excluded_repos, recent_syncs } = state.data;
 
-    els.lastSync.textContent = `${generated_at_taipei} TPE`;
+    const shortSync = (generated_at_taipei || "").replace(/^\d{4}-/, "");
+    els.lastSync.textContent = shortSync || generated_at_taipei;
     if (sync_slot_label && els.lastSyncSlot) {
       els.lastSyncSlot.textContent = sync_slot_label;
       els.lastSyncSlot.className = `slot-pill is-${sync_slot === "pm" ? "pm" : "am"}`;
@@ -209,7 +210,8 @@
     }
 
     els.statTotal.textContent = String(stats.published_sites);
-    els.statHtmlCount.textContent = `${stats.total_html_files} 份 HTML`;
+    els.statHtmlCount.textContent = `${stats.total_html_files} HTML`;
+    els.statHtmlCount.hidden = false;
     els.statEditing.textContent = String(stats.by_status.editing);
     els.statAutomated.textContent = String(stats.by_status.automated);
     els.statCompleted.textContent = String(stats.by_status.completed);
