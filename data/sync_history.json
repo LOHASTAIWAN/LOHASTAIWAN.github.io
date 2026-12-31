@@ -1,15 +1,15 @@
 {
-  "updated_at_taipei": "2026-12-31 14:57",
+  "updated_at_taipei": "2026-12-31 15:00",
   "entries": [
     {
       "id": "2026-12-31-pm",
       "date": "2026-12-31",
       "slot": "pm",
       "slot_label": "15:30 午後",
-      "synced_at_taipei": "2026-12-31 14:57",
+      "synced_at_taipei": "2026-12-31 15:00",
       "published_sites": 18,
       "total_html_files": 35,
-      "fingerprint": "d6cafe0e52f1",
+      "fingerprint": "90e7a8248c35",
       "changes": {
         "added": [],
         "updated": [
@@ -18,6 +18,60 @@
             "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
             "updated_date": "2026-12-31",
             "commit_message": "fix(whiteboard,newyear): fix garbled JS leak, remove ref examples, compact header, add blinking & 6 funny real goat voices"
+          },
+          {
+            "id": "teen-sexed-ebook",
+            "name": "青春期談談性｜平板互動電子書與思辨教室",
+            "updated_date": "2026-12-30",
+            "commit_message": "fix(v13.1): hide anime theater links, fix role standee upper-body clipping, and verify all unit Threads default closed"
+          },
+          {
+            "id": "cloud-search-quest",
+            "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+            "updated_date": "2026-12-30",
+            "commit_message": "fix: v2.2 migrate backend writes to Cloudflare D1 (100k writes/day, zero-lag) with read-only KV history merge to permanently eliminate KV daily limit 500 errors"
+          },
+          {
+            "id": "interactive-hub--antigravity-guide",
+            "name": "Google Antigravity 終極實戰學院",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub--antigravity-ui-encyclopedia",
+            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub",
+            "name": "互動網頁總站（Interactive Hub）",
+            "updated_date": "2026-12-19",
+            "commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide"
+          },
+          {
+            "id": "counseling-boundary-sim",
+            "name": "心界線練習室｜人際界線與同儕衝突模擬",
+            "updated_date": "2026-11-13",
+            "commit_message": "feat: add standalone boundary simulation page (boundary-sim.html)"
+          },
+          {
+            "id": "chotou-psp-115",
+            "name": "115 學年度中投區實用技能學程招生簡章 DocuSheet",
+            "updated_date": "2026-11-13",
+            "commit_message": "feat: 115學年度中投區實用技能學程招生簡章DocuSheet完整彙編與水電科專題發布"
+          },
+          {
+            "id": "chotou-admission-simulator",
+            "name": "116 學年度中投區免試入學｜超額比序模擬平台",
+            "updated_date": "2026-11-07",
+            "commit_message": "fix(app): 修復 setup 函式未宣告 tsaiStrategyGuide 與 appVersionInfo 變數導致 Vue 掛載渲染崩潰之問題"
+          },
+          {
+            "id": "chrome-tech-agent-game",
+            "name": "Chrome 瀏覽器與雲端科技特務｜20 關極限闖關",
+            "updated_date": "2026-10-29",
+            "commit_message": "feat: initialize chrome tech agent 20-levels interactive game with Google Sites and GitHub Pages support"
           }
         ],
         "status_changed": [],
