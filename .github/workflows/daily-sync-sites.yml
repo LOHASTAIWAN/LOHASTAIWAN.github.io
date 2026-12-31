@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # 每日上午 08:30 台北時間 (UTC 00:30) — 晨間版（承接 08:00 晨報與前晚同步更新）
+    # 每日上午 08:30 台北時間 (UTC 00:30) — 晨間版（檢查更新所有網站並發送每日進度回報）
     - cron: "30 0 * * *"
     # 每日下午 15:30 台北時間 (UTC 07:30) — 午後版（承接 15:00 午後刊與當日編修更新）
     - cron: "30 7 * * *"
@@ -19,6 +19,14 @@ on:
           - auto
           - am
           - pm
+      post_report:
+        description: "立即發送進度回報至 GitHub 每日追蹤 Issue"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
       dry_run:
         description: "僅測試掃描與驗證（不提交更新）"
         required: false
@@ -30,6 +38,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: daily-sync-published-sites
@@ -49,10 +58,10 @@ jobs:
 
       - name: Syntax check & existing catalog self-test
         run: |
-          python3 -m py_compile scripts/scan_published_sites.py
+          python3 -m py_compile scripts/scan_published_sites.py scripts/sync_hub_return.py
           python3 scripts/scan_published_sites.py --self-test
 
-      - name: Scan all LOHASTAIWAN repositories and verify live HTML sites (08:30 / 15:30 Taipei)
+      - name: Scan all LOHASTAIWAN repositories, verify live sites & generate daily progress report
         if: github.event_name != 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -64,13 +73,14 @@ jobs:
             EXTRA_FLAGS="--force"
           fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            python3 scripts/scan_published_sites.py --slot "$TARGET_SLOT" --dry-run
+            python3 scripts/scan_published_sites.py --slot "$TARGET_SLOT" --report-out /tmp/daily-progress.md --dry-run
           else
-            python3 scripts/scan_published_sites.py --slot "$TARGET_SLOT" $EXTRA_FLAGS
+            python3 scripts/scan_published_sites.py --slot "$TARGET_SLOT" --report-out /tmp/daily-progress.md $EXTRA_FLAGS
             python3 scripts/scan_published_sites.py --self-test
           fi
 
       - name: Commit and push updated site catalog to refresh GitHub Pages
+        id: commit_step
         if: github.event_name != 'push' && github.event.inputs.dry_run != 'true'
         run: |
           if [ -n "$(git status --porcelain data/sites.json data/sync_history.json README.md)" ]; then
@@ -87,6 +97,24 @@ jobs:
             git add data/sites.json data/sync_history.json README.md
             git commit -m "chore(daily): sync published HTML sites ($(TZ=Asia/Taipei date +%Y-%m-%d) ${SLOT_TAG})"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "No substantive changes detected — skipping commit to avoid empty timestamp churn."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Post daily progress report to dedicated GitHub tracking Issue
+        if: github.event_name != 'push' && github.event.inputs.dry_run != 'true' && (github.event.schedule == '30 0 * * *' || steps.commit_step.outputs.changed == 'true' || github.event.inputs.post_report == 'true')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUE_TITLE="[每日進度回報] LOHASTAIWAN 全網站健康檢查與更新總報"
+          ISSUE_NUM=$(gh issue list -R "${{ github.repository }}" --state open --search "in:title \"${ISSUE_TITLE}\"" --json number,title --jq ".[] | select(.title == \"${ISSUE_TITLE}\") | .number" | head -n 1)
+          if [ -z "$ISSUE_NUM" ]; then
+            gh issue create -R "${{ github.repository }}" \
+              --title "${ISSUE_TITLE}" \
+              --body-file /tmp/daily-progress.md
+          else
+            gh issue comment "$ISSUE_NUM" -R "${{ github.repository }}" \
+              --body-file /tmp/daily-progress.md
           fi

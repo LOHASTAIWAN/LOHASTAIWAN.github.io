@@ -1,14 +1,15 @@
 # LOHASTAIWAN 數位作品與公開網頁總覽
 
 > **線上總站**：[https://lohastaiwan.github.io/](https://lohastaiwan.github.io/)  
-> **最後實質同步（台北時間）**：`2026-12-30 23:29`（`2026-12-30-pm` · 15:30 午後）  
-> **雙時段自動排程**：GitHub Actions 每日 **`08:30 晨間`** 與 **`15:30 午後`（Asia/Taipei）** 自動掃描全帳號公開 HTML 專案，僅在偵測到實質變動時提交更新（零空時間戳 Commit）。
+> **最後實質同步（台北時間）**：`2026-12-31 14:12`（`2026-12-31-pm` · 15:30 午後）  
+> **雙時段自動排程**：GitHub Actions 每日 **`08:30 晨間`** 與 **`15:30 午後`（Asia/Taipei）** 自動掃描全帳號公開 HTML 專案並產出進度回報，僅在偵測到實質變動時提交更新（零空時間戳 Commit）。
 
 ## 總覽統計
 
 - 掃描倉庫總數：**20** 個
 - 公開發佈網站：**18** 個（涵蓋 **35** 份 HTML 頁面）
 - 狀態分佈：編修中 **7** ｜ 每日自動運行 **4** ｜ 已穩定完成 **7**
+- 返回總覽按鈕覆蓋：**9 / 18** 站
 
 ## 公開網頁分類目錄
 
@@ -24,9 +25,9 @@
 
 | 網站名稱 | 性質 | 狀態 | 建立日期 | 最後更新 | 公開網址 |
 | :--- | :--- | :--- | :---: | :---: | :--- |
+| **全球每日 AI Agent 實戰點子日報** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-31` | [開啟網站](https://lohastaiwan.github.io/daily-ai-agent-ideas/) |
+| **Gemini & Antigravity 全對話時間軸彙整庫** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-31` | [開啟網站](https://lohastaiwan.github.io/gemini-chat-archive/) |
 | **Gemini 對話紀錄互動式知識庫** | 自動化情報站 | 每日自動運行 | `2026-12-30` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/gemini-archive/) |
-| **全球每日 AI Agent 實戰點子日報** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/daily-ai-agent-ideas/) |
-| **Gemini & Antigravity 全對話時間軸彙整庫** | 自動化情報站 | 每日自動運行 | `2026-12-28` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/gemini-chat-archive/) |
 | **Google Antigravity 終極實戰學院** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/pages/antigravity-guide/) |
 | **3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/pages/antigravity-ui-encyclopedia/) |
 | **互動網頁總站（Interactive Hub）** | 共用平台與基礎設施 | 編修中 | `2026-12-05` | `2026-12-19` | [開啟網站](https://lohastaiwan.github.io/interactive-hub/) |
@@ -36,8 +37,8 @@
 
 | 網站名稱 | 性質 | 狀態 | 建立日期 | 最後更新 | 公開網址 |
 | :--- | :--- | :--- | :---: | :---: | :--- |
+| **青少年法治教育與個人法律界限｜我們與惡的距離** | 互動教學與電子書 | 編修中 | `2026-11-30` | `2026-12-31` | [開啟網站](https://lohastaiwan.github.io/youth-court-simulator/) |
 | **青春期談談性｜平板互動電子書與思辨教室** | 互動教學與電子書 | 編修中 | `2026-12-19` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/teen-sexed-ebook/) |
-| **青少年法治教育與個人法律界限｜我們與惡的距離** | 互動教學與電子書 | 編修中 | `2026-11-30` | `2026-12-30` | [開啟網站](https://lohastaiwan.github.io/youth-court-simulator/) |
 | **心界線練習室｜人際界線與同儕衝突模擬** | 互動教學與電子書 | 已完成 | `2026-11-13` | `2026-11-13` | [開啟網站](https://lohastaiwan.github.io/counseling-boundary-sim/) |
 
 ### 04. 國中資訊科技互動闖關（2）
@@ -59,12 +60,13 @@
 
 | 同步期次 | 台北時間 | 公開網站數 | 異動摘要 |
 | :--- | :---: | :---: | :--- |
+| `2026-12-31-pm`（15:30 午後） | `2026-12-31 14:12` | 18 | 更新 9 站 |
 | `2026-12-30-pm`（15:30 午後） | `2026-12-30 23:29` | 18 | 更新 3 站 |
 
 ---
 
-## 自動化維護機制
+## 自動化維護與每日進度回報機制
 
-1. **GitHub Actions 雙時段排程**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30`（晨間版）與 `15:30`（午後版）自動執行 `python3 scripts/scan_published_sites.py`，重新檢視所有倉庫、驗證 HTTP 200 狀態，並比對內容指紋——無實質異動時絕不產生空時間戳 Commit。
-2. **手動補跑與時段指定**：於 GitHub Actions 支援 `workflow_dispatch`，可指定 `target_slot`（`auto` / `am` / `pm`）、`dry_run` 或 `force_update`。
+1. **GitHub Actions 雙時段排程與每日回報**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30`（晨間版）與 `15:30`（午後版）自動執行 `python3 scripts/scan_published_sites.py`，檢查所有網站健康狀態、更新日期與返回按鈕覆蓋率，寫入 Job Summary 並每日更新進度回報 Issue；無實質異動時絕不產生空時間戳 Commit。
+2. **跨站共用返回總覽元件**：`hub-return.js` 提供 Shadow DOM 隔離的極簡浮動返回按鈕，新專案僅需在 `</body>` 前加入 `<script src="https://lohastaiwan.github.io/hub-return.js" defer></script>` 或執行 `python3 scripts/sync_hub_return.py` 即可自動補齊。
 3. **客製化覆寫**：如需手動指定網站顯示名稱、主題分類或鎖定「已完成／編修中」狀態，可直接編輯 `data/overrides.json`。

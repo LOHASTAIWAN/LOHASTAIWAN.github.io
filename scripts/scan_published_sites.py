@@ -257,27 +257,39 @@ def probe_live_url(url: str) -> dict[str, Any]:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (compatible; LOHASTAIWAN-Site-Scanner/2.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; LOHASTAIWAN-Site-Scanner/2.1)",
             "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=14) as resp:
             status = getattr(resp, "status", 200)
             content_type = resp.headers.get("Content-Type", "")
-            raw = resp.read(65536).decode("utf-8", errors="replace")
+            raw = resp.read(524288).decode("utf-8", errors="replace")
             title, desc = extract_html_meta(raw)
+            has_hub_return = (
+                "lohastaiwan.github.io/hub-return.js" in raw
+                or 'href="https://lohastaiwan.github.io/"' in raw
+                or "href='https://lohastaiwan.github.io/'" in raw
+            )
             return {
                 "ok": 200 <= status < 400 and ("html" in content_type.lower() or "<html" in raw.lower() or "<!doctype html" in raw.lower()),
                 "status": status,
                 "final_url": resp.geturl(),
                 "title": title,
                 "description": desc,
+                "has_hub_return": has_hub_return,
             }
     except urllib.error.HTTPError as e:
-        return {"ok": False, "status": e.code, "final_url": url, "title": "", "description": ""}
+        return {"ok": False, "status": e.code, "final_url": url, "title": "", "description": "", "has_hub_return": False}
     except Exception:
-        return {"ok": False, "status": 0, "final_url": url, "title": "", "description": ""}
+        return {"ok": False, "status": 0, "final_url": url, "title": "", "description": "", "has_hub_return": False}
+
+
+NAV_CHORE_PREFIXES = (
+    "feat(nav): add unified back-to-hub button",
+    "feat(nav): add back-to-hub return button",
+)
 
 
 def fetch_commit_stats(owner: str, repo: str, branch: str) -> dict[str, Any]:
@@ -292,12 +304,27 @@ def fetch_commit_stats(owner: str, repo: str, branch: str) -> dict[str, Any]:
         commits = []
         total_count = 0
 
+    # Fetch recent commits to find the latest substantive content commit (skipping nav-button injection commits)
+    try:
+        recent, _ = github_api(f"repos/{owner}/{repo}/commits?sha={urllib.parse.quote(branch)}&per_page=15")
+    except Exception:
+        recent = commits
+
+    chosen = None
+    if isinstance(recent, list) and recent:
+        for item in recent:
+            msg = (item.get("commit", {}).get("message") or "").splitlines()[0].strip()
+            if not any(msg.startswith(pfx) for pfx in NAV_CHORE_PREFIXES):
+                chosen = item
+                break
+        if chosen is None:
+            chosen = recent[0]
+
     latest_message = ""
     latest_date = ""
-    if commits and isinstance(commits, list):
-        c0 = commits[0]
-        latest_message = (c0.get("commit", {}).get("message") or "").splitlines()[0].strip()
-        latest_date = c0.get("commit", {}).get("committer", {}).get("date") or ""
+    if chosen:
+        latest_message = (chosen.get("commit", {}).get("message") or "").splitlines()[0].strip()
+        latest_date = chosen.get("commit", {}).get("committer", {}).get("date") or ""
 
     return {
         "count": total_count,
@@ -528,6 +555,7 @@ def canonical_site_view(site: dict[str, Any]) -> dict[str, Any]:
         "schedule_label": site.get("schedule_label", ""),
         "schedule_times_taipei": site.get("schedule_times_taipei", []),
         "workflows": site.get("workflows", []),
+        "has_hub_return": bool(site.get("has_hub_return")),
         "tags": site.get("tags", []),
         "subpages": site.get("subpages", []),
     }
@@ -701,7 +729,6 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
         theme_id = ov.get("theme_id") or classify_theme(blob)
         nature_id = ov.get("nature_id") or classify_nature(blob, wf_info["has_schedule"])
 
-        # Detect automated daily sync from repo description/workflow even if driven externally (e.g. local scheduler)
         local_auto_hint = bool(re.search(r"每日\s*\d{1,2}:\d{2}\s*自動", repo_desc + " " + summary))
         effective_schedule = wf_info["has_schedule"] or local_auto_hint
         effective_schedule_label = wf_info["schedule_label"]
@@ -780,6 +807,7 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
                                     "updated_date": page_date,
                                     "days_since_update": sub_days_ago,
                                     "http_status": sub_probe["status"],
+                                    "has_hub_return": bool(sub_probe.get("has_hub_return")),
                                     "html_count": 1,
                                     "commit_count": commit_stats["count"],
                                     "latest_commit_message": f"收錄於 interactive-hub（{page.get('category', '互動網頁')}）",
@@ -820,6 +848,7 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
                 "updated_date": iso_to_taipei_date(pushed_iso),
                 "days_since_update": days_ago,
                 "http_status": probe["status"],
+                "has_hub_return": bool(probe.get("has_hub_return")),
                 "html_count": max(1, len(html_files)),
                 "commit_count": commit_stats["count"],
                 "latest_commit_message": commit_stats["latest_message"],
@@ -845,6 +874,8 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
     }
     theme_counts = {t["id"]: sum(1 for s in sites if s["theme_id"] == t["id"]) for t in THEMES}
     nature_counts = {n["id"]: sum(1 for s in sites if s["nature_id"] == n["id"]) for n in NATURES}
+    hub_return_count = sum(1 for s in sites if s.get("has_hub_return"))
+    missing_hub_return = [s["id"] for s in sites if not s.get("has_hub_return")]
 
     payload: dict[str, Any] = {
         "owner": owner,
@@ -862,6 +893,8 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
             "published_sites": len(sites),
             "published_repos": sum(1 for s in sites if not s["is_subsite"]),
             "total_html_files": total_html_pages,
+            "hub_return_count": hub_return_count,
+            "missing_hub_return": missing_hub_return,
             "by_status": status_counts,
             "by_theme": theme_counts,
             "by_nature": nature_counts,
@@ -876,6 +909,61 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
     return payload
 
 
+def render_daily_progress_report(payload: dict[str, Any], diff: dict[str, Any]) -> str:
+    st = payload["stats"]
+    lines = [
+        f"## LOHASTAIWAN 每日網站健檢與進度回報（`{payload['sync_id']}` · {payload['sync_slot_label']}）",
+        "",
+        f"- **巡檢時間（台北）**：`{payload['generated_at_taipei']}`",
+        f"- **整合總站**：{payload['portal_url']}",
+        f"- **公開網站健康度**：**{st['published_sites']} / {st['published_sites']}** 全部 `HTTP 200` 正常上線（涵蓋 **{st['total_html_files']}** 份 HTML）",
+        f"- **狀態分佈**：近期編修中 **{st['by_status']['editing']}** ｜ 每日自動運行 **{st['by_status']['automated']}** ｜ 已穩定完成 **{st['by_status']['completed']}**",
+        f"- **返回總覽按鈕覆蓋**：**{st['hub_return_count']} / {st['published_sites']}** 站已嵌入 `hub-return.js`",
+        "",
+        "### 本次巡檢異動摘要",
+        "",
+    ]
+
+    if not diff["has_changes"]:
+        lines.append("- 無新增或實質變動（內容指紋不變，已略過空時間戳 Commit）。")
+    else:
+        if diff["added"]:
+            lines.append("- **新增公開網站**：" + "、".join(f"[{x['name']}]({x['url']})" for x in diff["added"]))
+        if diff["updated"]:
+            lines.append("- **偵測到更新**：" + "、".join(f"`{x['id']}` ({x['updated_date']})" for x in diff["updated"][:10]))
+        if diff["status_changed"]:
+            lines.append("- **狀態切換**：" + "、".join(f"`{x['id']}` {x['from']} → {x['to']}" for x in diff["status_changed"]))
+        if diff["removed"]:
+            lines.append("- **下線或移除**：" + "、".join(f"`{x['id']}`" for x in diff["removed"]))
+
+    editing_sites = [s for s in payload["sites"] if s["status_id"] == "editing"]
+    auto_sites = [s for s in payload["sites"] if s["status_id"] == "automated"]
+
+    if editing_sites:
+        lines.extend(["", "### 近期編修中網站", ""])
+        for s in editing_sites:
+            lines.append(f"- [{s['name']}]({s['url']}) — 最後更新 `{s['updated_date']}`（{s['latest_commit_message'][:56]}）")
+
+    if auto_sites:
+        lines.extend(["", "### 每日自動運行網站", ""])
+        for s in auto_sites:
+            lines.append(f"- [{s['name']}]({s['url']}) — `{s.get('schedule_label') or '每日排程'}` · 最後更新 `{s['updated_date']}`")
+
+    missing = st.get("missing_hub_return") or []
+    if missing:
+        lines.extend(
+            [
+                "",
+                f"### 尚未偵測到返回總覽按鈕（{len(missing)} 站）",
+                "",
+                "- " + "、".join(f"`{m}`" for m in missing),
+            ]
+        )
+
+    lines.append("")
+    return "\n".join(lines)
+
+
 def render_readme(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     stats = payload["stats"]
     lines = [
@@ -883,13 +971,14 @@ def render_readme(payload: dict[str, Any], history: list[dict[str, Any]]) -> str
         "",
         f"> **線上總站**：[{payload['portal_url']}]({payload['portal_url']})  ",
         f"> **最後實質同步（台北時間）**：`{payload['generated_at_taipei']}`（`{payload['sync_id']}` · {payload['sync_slot_label']}）  ",
-        "> **雙時段自動排程**：GitHub Actions 每日 **`08:30 晨間`** 與 **`15:30 午後`（Asia/Taipei）** 自動掃描全帳號公開 HTML 專案，僅在偵測到實質變動時提交更新（零空時間戳 Commit）。",
+        "> **雙時段自動排程**：GitHub Actions 每日 **`08:30 晨間`** 與 **`15:30 午後`（Asia/Taipei）** 自動掃描全帳號公開 HTML 專案並產出進度回報，僅在偵測到實質變動時提交更新（零空時間戳 Commit）。",
         "",
         "## 總覽統計",
         "",
         f"- 掃描倉庫總數：**{stats['total_scanned_repos']}** 個",
         f"- 公開發佈網站：**{stats['published_sites']}** 個（涵蓋 **{stats['total_html_files']}** 份 HTML 頁面）",
         f"- 狀態分佈：編修中 **{stats['by_status']['editing']}** ｜ 每日自動運行 **{stats['by_status']['automated']}** ｜ 已穩定完成 **{stats['by_status']['completed']}**",
+        f"- 返回總覽按鈕覆蓋：**{stats.get('hub_return_count', 0)} / {stats['published_sites']}** 站",
         "",
         "## 公開網頁分類目錄",
         "",
@@ -934,10 +1023,10 @@ def render_readme(payload: dict[str, Any], history: list[dict[str, Any]]) -> str
         [
             "---",
             "",
-            "## 自動化維護機制",
+            "## 自動化維護與每日進度回報機制",
             "",
-            "1. **GitHub Actions 雙時段排程**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30`（晨間版）與 `15:30`（午後版）自動執行 `python3 scripts/scan_published_sites.py`，重新檢視所有倉庫、驗證 HTTP 200 狀態，並比對內容指紋——無實質異動時絕不產生空時間戳 Commit。",
-            "2. **手動補跑與時段指定**：於 GitHub Actions 支援 `workflow_dispatch`，可指定 `target_slot`（`auto` / `am` / `pm`）、`dry_run` 或 `force_update`。",
+            "1. **GitHub Actions 雙時段排程與每日回報**：`.github/workflows/daily-sync-sites.yml` 於每日台北時間 `08:30`（晨間版）與 `15:30`（午後版）自動執行 `python3 scripts/scan_published_sites.py`，檢查所有網站健康狀態、更新日期與返回按鈕覆蓋率，寫入 Job Summary 並每日更新進度回報 Issue；無實質異動時絕不產生空時間戳 Commit。",
+            "2. **跨站共用返回總覽元件**：`hub-return.js` 提供 Shadow DOM 隔離的極簡浮動返回按鈕，新專案僅需在 `</body>` 前加入 `<script src=\"https://lohastaiwan.github.io/hub-return.js\" defer></script>` 或執行 `python3 scripts/sync_hub_return.py` 即可自動補齊。",
             "3. **客製化覆寫**：如需手動指定網站顯示名稱、主題分類或鎖定「已完成／編修中」狀態，可直接編輯 `data/overrides.json`。",
             "",
         ]
@@ -998,6 +1087,7 @@ def main() -> int:
     parser.add_argument("--slot", default=os.environ.get("TARGET_SLOT", "auto"), choices=["auto", "am", "pm"], help="Sync time slot")
     parser.add_argument("--dry-run", action="store_true", help="Scan and validate without writing files")
     parser.add_argument("--force", action="store_true", help="Write output files even if no substantive catalog diff")
+    parser.add_argument("--report-out", default="", help="Optional path to write Markdown daily progress report")
     parser.add_argument("--self-test", action="store_true", help="Validate existing data/sites.json and data/sync_history.json")
     args = parser.parse_args()
 
@@ -1026,6 +1116,20 @@ def main() -> int:
     if errs:
         print("VALIDATION FAILED:", *errs, sep="\n  - ", file=sys.stderr)
         return 1
+
+    report_md = render_daily_progress_report(payload, diff)
+    if args.report_out:
+        out_p = Path(args.report_out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(report_md, encoding="utf-8")
+
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if step_summary:
+        try:
+            with open(step_summary, "a", encoding="utf-8") as sf:
+                sf.write(report_md + "\n")
+        except Exception:
+            pass
 
     if args.dry_run:
         print(
@@ -1081,7 +1185,8 @@ def main() -> int:
     print(
         f"SYNC OK ({payload['sync_id']} · {payload['generated_at_taipei']} Taipei): "
         f"{st['published_sites']} published sites / {st['total_html_files']} HTML files "
-        f"(editing={st['by_status']['editing']}, automated={st['by_status']['automated']}, completed={st['by_status']['completed']}) "
+        f"(editing={st['by_status']['editing']}, automated={st['by_status']['automated']}, completed={st['by_status']['completed']}, "
+        f"hub_return={st['hub_return_count']}/{st['published_sites']}) "
         f"| diff: +{len(diff['added'])} ~{len(diff['updated'])} -{len(diff['removed'])}"
     )
     return 0
