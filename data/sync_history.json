@@ -1,71 +1,23 @@
 {
-  "updated_at_taipei": "2026-12-31 14:12",
+  "updated_at_taipei": "2026-12-31 14:57",
   "entries": [
     {
       "id": "2026-12-31-pm",
       "date": "2026-12-31",
       "slot": "pm",
       "slot_label": "15:30 午後",
-      "synced_at_taipei": "2026-12-31 14:12",
+      "synced_at_taipei": "2026-12-31 14:57",
       "published_sites": 18,
       "total_html_files": 35,
-      "fingerprint": "75a3aa05a9bd",
+      "fingerprint": "d6cafe0e52f1",
       "changes": {
         "added": [],
         "updated": [
           {
-            "id": "daily-ai-agent-ideas",
-            "name": "全球每日 AI Agent 實戰點子日報",
-            "updated_date": "2026-12-31",
-            "commit_message": "feat(daily): publish 2026-12-31 15:00-pm global AI Agent 5 cases"
-          },
-          {
-            "id": "gemini-chat-archive",
-            "name": "Gemini & Antigravity 全對話時間軸彙整庫",
-            "updated_date": "2026-12-31",
-            "commit_message": "fix(sync): sync WAL sidecars, add --skip-takeout, surface missing OAuth warnings, and push 2026-12-31 archive (1085 convs)"
-          },
-          {
             "id": "youth-court-simulator",
             "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
             "updated_date": "2026-12-31",
-            "commit_message": "perf(newyear): eliminate tablet lag by removing backdrop-filter/drop-shadow, throttling canvas+sheep to 30fps dpr=1, and adding O(1) heart DOM patching"
-          },
-          {
-            "id": "gemini-archive",
-            "name": "Gemini 對話紀錄互動式知識庫",
-            "updated_date": "2026-12-30",
-            "commit_message": "feat: initial gemini archive"
-          },
-          {
-            "id": "finance-intel-agent",
-            "name": "Buy-Side 財經戰略情報終端",
-            "updated_date": "2026-12-28",
-            "commit_message": "chore: add .gitignore and remove pycache artifacts"
-          },
-          {
-            "id": "us-ig-bond-dashboard",
-            "name": "美國投資級公司債實戰配置儀表板",
-            "updated_date": "2026-12-26",
-            "commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard"
-          },
-          {
-            "id": "cyhs-teacher-auth",
-            "name": "長億高中國中部｜共用教師驗證中心（SSO）",
-            "updated_date": "2026-12-02",
-            "commit_message": "feat: publish shared CYHS teacher SHA-256 auth and SSO module"
-          },
-          {
-            "id": "github-interactive-guide",
-            "name": "GitHub 完整操作與 Git 實戰互動指南",
-            "updated_date": "2026-11-30",
-            "commit_message": "Add interactive GitHub & Git guide with live publish walkthrough"
-          },
-          {
-            "id": "ai-market-reversal-radar",
-            "name": "AI 市場反轉與結構監控儀表板",
-            "updated_date": "2026-11-30",
-            "commit_message": "Publish AI Market Reversal Radar dashboard (modules 0-6) with GitHub Pages entry"
+            "commit_message": "fix(whiteboard,newyear): fix garbled JS leak, remove ref examples, compact header, add blinking & 6 funny real goat voices"
           }
         ],
         "status_changed": [],
