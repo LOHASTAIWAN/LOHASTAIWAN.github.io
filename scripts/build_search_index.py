@@ -150,7 +150,7 @@ def is_meaningful_prose(s: str) -> bool:
     # Reject CSS/HTML/JS syntax fragments & Tailwind utility class lists
     if sum(s.count(ch) for ch in "{};<>=") >= 4:
         return False
-    if re.search(r"\b(rounded-|border-|bg-|text-|px-|py-|mt-|mb-|flex-|grid-cols-|hover:|dark:)", s) and not re.search(r"[\u4e00-\u9fff]", s):
+    if re.search(r"\b(flex|grid|inline-flex|items-|justify-|gap-|space-|rounded-|border-|bg-|text-|px-|py-|pt-|pb-|pl-|pr-|mt-|mb-|ml-|mr-|w-|h-|min-w-|max-w-|font-|tracking-|leading-|shadow-|transition|overflow-|hover:|dark:)", s) and not re.search(r"[\u4e00-\u9fff]", s):
         return False
     has_cjk = bool(re.search(r"[\u4e00-\u9fff]", s))
     has_words = bool(re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{2,}", s))
