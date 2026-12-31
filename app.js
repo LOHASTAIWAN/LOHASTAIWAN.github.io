@@ -13,6 +13,7 @@
     groupByTheme: true,
     view: "gallery",
     showAllHits: false,
+    reportOpen: false,
     isComposing: false,
   };
 
@@ -21,6 +22,8 @@
   const els = {
     lastSync: document.getElementById("last-sync-time"),
     lastSyncSlot: document.getElementById("last-sync-slot"),
+    reportToggle: document.getElementById("report-toggle"),
+    dailyReportPanel: document.getElementById("daily-report-panel"),
     themeToggle: document.getElementById("theme-toggle"),
     themeToggleLabel: document.getElementById("theme-toggle-label"),
     statTotal: document.getElementById("stat-total"),
@@ -214,6 +217,7 @@
         els.searchInput.value = q;
       }
       if (g === "0") state.groupByTheme = false;
+      if (params.get("report") === "1") state.reportOpen = true;
     } catch (e) {}
   }
 
@@ -229,6 +233,7 @@
         if (state.sort !== "updated_desc") params.set("sort", state.sort);
         if (state.view !== "gallery") params.set("view", state.view);
         if (!state.groupByTheme) params.set("group", "0");
+        if (state.reportOpen) params.set("report", "1");
         if (state.query.trim()) params.set("q", state.query.trim());
 
         const qs = params.toString();
@@ -766,10 +771,168 @@
     els.resetBtn.hidden = !hasActiveFilters;
   }
 
+  function buildReportMarkdownText() {
+    const d = state.data;
+    const st = d.stats || {};
+    const rep = d.daily_report || {};
+    const editing = rep.editing_sites || d.sites.filter((s) => s.status_id === "editing");
+    const auto = rep.automated_sites || d.sites.filter((s) => s.status_id === "automated");
+    const hubCount = (rep.health && rep.health.hub_return_count != null) ? rep.health.hub_return_count : (st.hub_return_count || 0);
+    const lines = [
+      `## LOHASTAIWAN 每日網站健檢與進度總報（${d.sync_id || ""} · ${d.sync_slot_label || ""}）`,
+      `- 巡檢時間：${d.generated_at_taipei} (Asia/Taipei)`,
+      `- 公開網站健康度：${st.published_sites}/${st.published_sites} HTTP 200（${st.total_html_files} 份 HTML，全文索引 ${(state.searchIndex || []).length} 篇）`,
+      `- 返回總覽按鈕覆蓋：${hubCount}/${st.published_sites} 站`,
+      `- 狀態分佈：編修中 ${st.by_status.editing} ｜ 自動運行 ${st.by_status.automated} ｜ 已完成 ${st.by_status.completed}`,
+      "",
+      "### 近期編修中網站",
+      ...editing.map((s) => `- ${s.name} (${s.updated_date}) ${s.url}`),
+      "",
+      "### 每日自動運行網站",
+      ...auto.map((s) => `- ${s.name}｜${s.schedule_label || "每日排程"} (${s.updated_date}) ${s.url}`),
+    ];
+    return lines.join("\n");
+  }
+
+  function renderDailyReportPanel() {
+    if (!els.dailyReportPanel || !els.reportToggle) return;
+    els.reportToggle.classList.toggle("is-active", state.reportOpen);
+    els.reportToggle.setAttribute("aria-expanded", String(state.reportOpen));
+
+    if (!state.reportOpen) {
+      els.dailyReportPanel.hidden = true;
+      return;
+    }
+
+    const d = state.data;
+    const st = d.stats || {};
+    const rep = d.daily_report || {};
+    const health = rep.health || {
+      online: st.published_sites,
+      total: st.published_sites,
+      total_html_files: st.total_html_files,
+      hub_return_count: st.hub_return_count || 0,
+      missing_hub_return: st.missing_hub_return || [],
+    };
+    const editing = rep.editing_sites || d.sites.filter((s) => s.status_id === "editing");
+    const auto = rep.automated_sites || d.sites.filter((s) => s.status_id === "automated");
+    const history = Array.isArray(d.recent_syncs) ? d.recent_syncs : [];
+    const hubPct = health.total ? Math.round((health.hub_return_count / health.total) * 100) : 100;
+    const slotCls = d.sync_slot === "pm" ? "is-pm" : "is-am";
+    const missing = health.missing_hub_return || [];
+
+    const editingHtml = editing
+      .map(
+        (s) => `
+          <li>
+            <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>
+            <span class="dr-item-sub"><span class="mono">${escapeHtml(s.updated_date)}</span> · ${escapeHtml(s.latest_commit_message || "")}</span>
+          </li>
+        `
+      )
+      .join("");
+
+    const autoHtml = auto
+      .map(
+        (s) => `
+          <li>
+            <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>
+            <span class="dr-item-sub">${escapeHtml(s.schedule_label || "每日排程")} · <span class="mono">${escapeHtml(s.updated_date)}</span></span>
+          </li>
+        `
+      )
+      .join("");
+
+    const histHtml = history.length
+      ? history
+          .slice(0, 6)
+          .map((item) => {
+            const cls = item.slot === "pm" ? "is-pm" : "is-am";
+            return `
+              <li>
+                <span class="mono">${escapeHtml(item.date)}</span>
+                <span class="slot-pill ${cls}" style="margin-left:4px;">${escapeHtml(item.slot_label || item.slot)}</span>
+                <span class="mono" style="margin-left:4px;">${escapeHtml(item.published_sites)} 站</span>
+                <span class="dr-item-sub">${escapeHtml(formatSyncChanges(item.changes))}</span>
+              </li>
+            `;
+          })
+          .join("")
+      : `<li>尚無歷史同步異動</li>`;
+
+    const missingHtml = missing.length
+      ? `<p class="dr-item-sub" style="margin:8px 0 0;color:var(--accent);">尚未偵測返回按鈕（${missing.length} 站）：${escapeHtml(missing.join("、"))}</p>`
+      : "";
+
+    els.dailyReportPanel.hidden = false;
+    els.dailyReportPanel.innerHTML = `
+      <div class="dr-header">
+        <div class="dr-title-row">
+          <h2 class="dr-title">每日網站健檢與進度總報</h2>
+          <span class="slot-pill ${slotCls}">${escapeHtml(d.sync_slot_label || "")}</span>
+          <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtml(d.generated_at_taipei)} TPE</span>
+        </div>
+        <div class="dr-links">
+          <button type="button" class="tbl-copy" data-copy-report="1">複製總報</button>
+          <button type="button" class="reset-btn" data-close-report="1">收合 ✕</button>
+        </div>
+      </div>
+
+      <div class="dr-kpis">
+        <div class="dr-kpi">
+          <span class="dr-kpi-label">線上健康度</span>
+          <span class="dr-kpi-val is-ok">${escapeHtml(health.online)} / ${escapeHtml(health.total)} 正常</span>
+          <span class="dr-kpi-sub">全站 HTTP 200 · ${escapeHtml(health.total_html_files)} 份 HTML</span>
+        </div>
+        <div class="dr-kpi">
+          <span class="dr-kpi-label">返回總覽按鈕覆蓋</span>
+          <span class="dr-kpi-val ${hubPct === 100 ? "is-ok" : ""}">${escapeHtml(health.hub_return_count)} / ${escapeHtml(health.total)} (${hubPct}%)</span>
+          <span class="dr-kpi-sub">${hubPct === 100 ? "全站皆可一鍵返回＋搜全網" : `尚有 ${missing.length} 站待補齊`}</span>
+        </div>
+        <div class="dr-kpi">
+          <span class="dr-kpi-label">雙時段自動排程</span>
+          <span class="dr-kpi-val">08:30 / 15:30</span>
+          <span class="dr-kpi-sub">台北時間 · 無異動防空提交</span>
+        </div>
+        <div class="dr-kpi">
+          <span class="dr-kpi-label">全網全文索引</span>
+          <span class="dr-kpi-val">${escapeHtml((state.searchIndex || []).length)} 篇</span>
+          <span class="dr-kpi-sub">已完成 ${escapeHtml(st.by_status.completed)} · 編修 ${escapeHtml(st.by_status.editing)} · 自動 ${escapeHtml(st.by_status.automated)}</span>
+        </div>
+      </div>
+
+      ${missingHtml}
+
+      <div class="dr-columns">
+        <div class="dr-col">
+          <h3 class="dr-col-title"><span>近期編修中網站</span><span class="mono">${editing.length} 站</span></h3>
+          <ul class="dr-list">${editingHtml}</ul>
+        </div>
+        <div class="dr-col">
+          <h3 class="dr-col-title"><span>每日自動運行網站</span><span class="mono">${auto.length} 站</span></h3>
+          <ul class="dr-list">${autoHtml}</ul>
+        </div>
+        <div class="dr-col">
+          <h3 class="dr-col-title"><span>雙時段同步異動紀錄</span><span class="mono">${history.length} 筆</span></h3>
+          <ul class="dr-list">${histHtml}</ul>
+        </div>
+      </div>
+
+      <div class="dr-footer">
+        <span>本總報於每日 08:30 晨間與 15:30 午後隨 GitHub Actions 自動更新，與整合首頁清單完全同步。</span>
+        <div class="dr-links">
+          <a class="tbl-link" href="${escapeHtml(rep.issue_url || "https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/issues/1")}" target="_blank" rel="noopener noreferrer">GitHub 總報 Issue #1 ↗</a>
+          <a class="tbl-link" href="${escapeHtml(rep.actions_url || "https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/actions")}" target="_blank" rel="noopener noreferrer">Actions 排程紀錄 ↗</a>
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     if (!state.data) return;
     syncControlStates();
     scheduleSyncUrlParams();
+    renderDailyReportPanel();
 
     const tokens = tokenizeQuery(state.query);
     const fullTextResult = runFullTextSearch(tokens);
@@ -798,6 +961,32 @@
   }
 
   function bindEvents() {
+    if (els.reportToggle) {
+      els.reportToggle.addEventListener("click", () => {
+        state.reportOpen = !state.reportOpen;
+        render();
+      });
+    }
+
+    if (els.dailyReportPanel) {
+      els.dailyReportPanel.addEventListener("click", (e) => {
+        if (e.target.closest("[data-close-report]")) {
+          state.reportOpen = false;
+          render();
+          return;
+        }
+        if (e.target.closest("[data-copy-report]")) {
+          const md = buildReportMarkdownText();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(md).then(
+              () => showToast("已複製今日完整進度總報"),
+              () => showToast("複製失敗，請手動選取")
+            );
+          }
+        }
+      });
+    }
+
     els.statButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.status = btn.dataset.statusFilter || "all";

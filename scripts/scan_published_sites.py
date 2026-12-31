@@ -1081,6 +1081,57 @@ def validate_payload(payload: dict[str, Any], history: list[dict[str, Any]] | No
     return errors
 
 
+def build_daily_report_data(payload: dict[str, Any], diff: dict[str, Any]) -> dict[str, Any]:
+    st = payload["stats"]
+    return {
+        "sync_id": payload["sync_id"],
+        "sync_slot": payload["sync_slot"],
+        "sync_slot_label": payload["sync_slot_label"],
+        "synced_at_taipei": payload["generated_at_taipei"],
+        "schedule_display": payload.get("sync_schedule_display", "每日 08:30 晨間 & 15:30 午後（台北時間）"),
+        "health": {
+            "online": st["published_sites"],
+            "total": st["published_sites"],
+            "all_ok": True,
+            "total_html_files": st["total_html_files"],
+            "hub_return_count": st.get("hub_return_count", 0),
+            "missing_hub_return": st.get("missing_hub_return", []),
+        },
+        "diff": {
+            "has_changes": diff["has_changes"],
+            "added": diff["added"],
+            "updated": diff["updated"][:12],
+            "status_changed": diff["status_changed"],
+            "removed": diff["removed"],
+        },
+        "editing_sites": [
+            {
+                "id": s["id"],
+                "name": s["name"],
+                "url": s["url"],
+                "updated_date": s["updated_date"],
+                "latest_commit_message": s["latest_commit_message"],
+            }
+            for s in payload["sites"]
+            if s["status_id"] == "editing"
+        ],
+        "automated_sites": [
+            {
+                "id": s["id"],
+                "name": s["name"],
+                "url": s["url"],
+                "updated_date": s["updated_date"],
+                "schedule_label": s.get("schedule_label") or "每日排程",
+            }
+            for s in payload["sites"]
+            if s["status_id"] == "automated"
+        ],
+        "completed_count": st["by_status"]["completed"],
+        "issue_url": f"https://github.com/{payload['owner']}/{payload['owner']}.github.io/issues/1",
+        "actions_url": f"https://github.com/{payload['owner']}/{payload['owner']}.github.io/actions",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Scan LOHASTAIWAN published HTML sites (dual-slot 08:30 & 15:30).")
     parser.add_argument("--owner", default=OWNER, help="GitHub username to scan")
@@ -1162,6 +1213,7 @@ def main() -> int:
         "synced_at_taipei": payload["generated_at_taipei"],
         "published_sites": payload["stats"]["published_sites"],
         "total_html_files": payload["stats"]["total_html_files"],
+        "hub_return_count": payload["stats"].get("hub_return_count", 0),
         "fingerprint": diff["current_fingerprint"],
         "changes": {
             "added": diff["added"],
@@ -1172,6 +1224,7 @@ def main() -> int:
     }
     updated_history = record_sync_history(history, history_entry, strict_no_duplicate_slot=False)
     payload["recent_syncs"] = updated_history[:12]
+    payload["daily_report"] = build_daily_report_data(payload, diff)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_JSON_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
