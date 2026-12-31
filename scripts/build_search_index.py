@@ -147,8 +147,10 @@ def is_meaningful_prose(s: str) -> bool:
         return False
     if re.match(r"^[a-z0-9_.:/-]+$", s, re.I) and " " not in s and len(s) < 20:
         return False
-    # Reject CSS/HTML/JS syntax fragments
+    # Reject CSS/HTML/JS syntax fragments & Tailwind utility class lists
     if sum(s.count(ch) for ch in "{};<>=") >= 4:
+        return False
+    if re.search(r"\b(rounded-|border-|bg-|text-|px-|py-|mt-|mb-|flex-|grid-cols-|hover:|dark:)", s) and not re.search(r"[\u4e00-\u9fff]", s):
         return False
     has_cjk = bool(re.search(r"[\u4e00-\u9fff]", s))
     has_words = bool(re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{2,}", s))

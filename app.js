@@ -892,6 +892,7 @@
       const clearBtn = e.target.closest("[data-clear-search]");
       if (clearBtn) {
         state.query = "";
+        state.scope = "all";
         state.showAllHits = false;
         els.searchInput.value = "";
         render();
