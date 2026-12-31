@@ -58,10 +58,10 @@ jobs:
 
       - name: Syntax check & existing catalog self-test
         run: |
-          python3 -m py_compile scripts/scan_published_sites.py scripts/sync_hub_return.py
+          python3 -m py_compile scripts/scan_published_sites.py scripts/sync_hub_return.py scripts/build_search_index.py
           python3 scripts/scan_published_sites.py --self-test
 
-      - name: Scan all LOHASTAIWAN repositories, verify live sites & generate daily progress report
+      - name: Scan all LOHASTAIWAN repositories, build full-text search index & generate daily progress report
         if: github.event_name != 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -76,14 +76,15 @@ jobs:
             python3 scripts/scan_published_sites.py --slot "$TARGET_SLOT" --report-out /tmp/daily-progress.md --dry-run
           else
             python3 scripts/scan_published_sites.py --slot "$TARGET_SLOT" --report-out /tmp/daily-progress.md $EXTRA_FLAGS
+            python3 scripts/build_search_index.py
             python3 scripts/scan_published_sites.py --self-test
           fi
 
-      - name: Commit and push updated site catalog to refresh GitHub Pages
+      - name: Commit and push updated site catalog & search index to refresh GitHub Pages
         id: commit_step
         if: github.event_name != 'push' && github.event.inputs.dry_run != 'true'
         run: |
-          if [ -n "$(git status --porcelain data/sites.json data/sync_history.json README.md)" ]; then
+          if [ -n "$(git status --porcelain data/sites.json data/sync_history.json data/search_index.json README.md)" ]; then
             git config user.name "lohastaiwan-site-bot[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             SLOT_CHOICE="${{ github.event.inputs.target_slot || 'auto' }}"
@@ -94,8 +95,8 @@ jobs:
             else
               SLOT_TAG=$(TZ=Asia/Taipei date +%H | awk '{print ($1 < 12) ? "08:30-am" : "15:30-pm"}')
             fi
-            git add data/sites.json data/sync_history.json README.md
-            git commit -m "chore(daily): sync published HTML sites ($(TZ=Asia/Taipei date +%Y-%m-%d) ${SLOT_TAG})"
+            git add data/sites.json data/sync_history.json data/search_index.json README.md
+            git commit -m "chore(daily): sync published HTML sites & search index ($(TZ=Asia/Taipei date +%Y-%m-%d) ${SLOT_TAG})"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else

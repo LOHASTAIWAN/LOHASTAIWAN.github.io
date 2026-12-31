@@ -4,7 +4,7 @@
   const HUB_URL = "https://lohastaiwan.github.io/";
   const DISMISS_KEY = "lohas_hub_return_dismissed_v1";
 
-  // Do not render on the portal homepage itself or inside embedded iframes
+  let currentRepo = "";
   try {
     const loc = window.location;
     if (
@@ -15,6 +15,14 @@
     }
     if (window.self !== window.top) return;
     if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    const segs = loc.pathname.split("/").filter(Boolean);
+    if (segs.length >= 1) {
+      if (segs[0] === "interactive-hub" && segs[1] === "pages" && segs[2]) {
+        currentRepo = `interactive-hub--${segs[2]}`;
+      } else {
+        currentRepo = segs[0];
+      }
+    }
   } catch (e) {}
 
   function mount() {
@@ -36,25 +44,94 @@
         @media print {
           :host { display: none !important; }
         }
+        .wrap {
+          position: relative;
+          display: inline-flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .search-pop {
+          display: none;
+          align-items: center;
+          gap: 5px;
+          padding: 5px 7px;
+          border-radius: 10px;
+          background: rgba(24, 22, 20, 0.94);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+        }
+        .search-pop.is-open {
+          display: inline-flex;
+        }
+        .scope-sel {
+          height: 26px;
+          border-radius: 6px;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          background: rgba(255, 255, 255, 0.08);
+          color: #f7f4ee;
+          font-size: 11px;
+          padding: 0 6px;
+          cursor: pointer;
+          outline: none;
+        }
+        .scope-sel option {
+          background: #1a1816;
+          color: #f7f4ee;
+        }
+        .q-input {
+          width: 170px;
+          height: 26px;
+          border-radius: 6px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          background: rgba(255, 255, 255, 0.1);
+          color: #fff;
+          font-size: 12px;
+          padding: 0 8px;
+          outline: none;
+        }
+        .q-input::placeholder {
+          color: rgba(247, 244, 238, 0.58);
+        }
+        .q-input:focus {
+          border-color: #e06a4d;
+        }
+        .q-go {
+          appearance: none;
+          height: 26px;
+          padding: 0 9px;
+          border: none;
+          border-radius: 6px;
+          background: #e06a4d;
+          color: #fff;
+          font-size: 11px;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .q-go:hover {
+          background: #ef7e62;
+        }
         .pill {
           display: inline-flex;
           align-items: center;
-          gap: 0;
           height: 28px;
           border-radius: 999px;
-          background: rgba(24, 22, 20, 0.82);
+          background: rgba(24, 22, 20, 0.84);
           color: #f7f4ee;
           border: 1px solid rgba(255, 255, 255, 0.16);
           box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
           backdrop-filter: blur(8px);
           -webkit-backdrop-filter: blur(8px);
-          opacity: 0.82;
-          transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+          opacity: 0.85;
+          transition: opacity 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
           overflow: hidden;
         }
         .pill:hover, .pill:focus-within {
           opacity: 1;
-          background: rgba(24, 22, 20, 0.95);
+          background: rgba(24, 22, 20, 0.96);
           transform: translateY(-1px);
         }
         .link {
@@ -62,7 +139,7 @@
           align-items: center;
           gap: 6px;
           height: 100%;
-          padding: 0 8px 0 10px;
+          padding: 0 9px 0 10px;
           color: inherit;
           text-decoration: none;
           font-size: 12px;
@@ -82,47 +159,84 @@
           opacity: 0.72;
           font-size: 11px;
         }
-        .close {
+        .tool-btn {
           appearance: none;
           border: none;
           border-left: 1px solid rgba(255, 255, 255, 0.12);
           background: transparent;
-          color: rgba(247, 244, 238, 0.65);
-          width: 22px;
+          color: rgba(247, 244, 238, 0.8);
           height: 100%;
-          padding: 0;
-          font-size: 13px;
+          padding: 0 8px;
+          font-size: 11px;
+          font-weight: 600;
           line-height: 1;
           cursor: pointer;
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 3px;
+          white-space: nowrap;
           transition: color 0.14s ease, background-color 0.14s ease;
         }
-        .close:hover {
+        .tool-btn:hover {
           color: #fff;
-          background: rgba(255, 255, 255, 0.1);
+          background: rgba(255, 255, 255, 0.11);
+        }
+        .close {
+          width: 22px;
+          padding: 0;
+          font-size: 13px;
+          color: rgba(247, 244, 238, 0.62);
         }
       </style>
-      <div class="pill" role="navigation" aria-label="返回 LOHASTAIWAN 整合首頁">
-        <a class="link" href="${HUB_URL}" title="回到 LOHASTAIWAN 數位作品與公開網頁總覽">
-          <span class="diamond" aria-hidden="true"></span>
-          <span class="arrow" aria-hidden="true">&larr;</span>
-          <span>作品總覽</span>
-        </a>
-        <button type="button" class="close" aria-label="此次瀏覽暫時隱藏返回按鈕" title="此次瀏覽暫時隱藏">&times;</button>
+      <div class="wrap">
+        <form class="search-pop" id="hub-search-pop" role="search" aria-label="全網與本站關鍵字搜尋">
+          <select class="scope-sel" id="hub-scope" aria-label="搜尋範圍">
+            <option value="all">搜全網</option>
+            ${currentRepo ? `<option value="${currentRepo}">搜本站</option>` : ""}
+          </select>
+          <input class="q-input" id="hub-q" type="text" placeholder="輸入關鍵字…" autocomplete="off" />
+          <button type="submit" class="q-go">搜尋</button>
+        </form>
+        <div class="pill" role="navigation" aria-label="返回 LOHASTAIWAN 整合首頁">
+          <a class="link" href="${HUB_URL}" title="回到 LOHASTAIWAN 數位作品與公開網頁總覽">
+            <span class="diamond" aria-hidden="true"></span>
+            <span class="arrow" aria-hidden="true">&larr;</span>
+            <span>作品總覽</span>
+          </a>
+          <button type="button" class="tool-btn" id="hub-search-toggle" aria-label="開啟全網與本站關鍵字搜尋" title="全網／本站關鍵字搜尋">搜全網</button>
+          <button type="button" class="tool-btn close" id="hub-close" aria-label="此次瀏覽暫時隱藏返回按鈕" title="此次瀏覽暫時隱藏">&times;</button>
+        </div>
       </div>
     `;
 
-    const closeBtn = shadow.querySelector(".close");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", () => {
-        try {
-          sessionStorage.setItem(DISMISS_KEY, "1");
-        } catch (e) {}
-        host.remove();
-      });
-    }
+    const pop = shadow.getElementById("hub-search-pop");
+    const toggle = shadow.getElementById("hub-search-toggle");
+    const qInput = shadow.getElementById("hub-q");
+    const scopeSel = shadow.getElementById("hub-scope");
+    const closeBtn = shadow.getElementById("hub-close");
+
+    toggle.addEventListener("click", () => {
+      const open = pop.classList.toggle("is-open");
+      if (open) qInput.focus();
+    });
+
+    pop.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = (qInput.value || "").trim();
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (scopeSel.value && scopeSel.value !== "all") params.set("scope", scopeSel.value);
+      const target = params.toString() ? `${HUB_URL}?${params.toString()}` : HUB_URL;
+      window.location.href = target;
+    });
+
+    closeBtn.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem(DISMISS_KEY, "1");
+      } catch (e) {}
+      host.remove();
+    });
 
     (document.body || document.documentElement).appendChild(host);
   }

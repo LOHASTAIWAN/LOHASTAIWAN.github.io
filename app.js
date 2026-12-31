@@ -3,14 +3,20 @@
 
   const state = {
     data: null,
+    searchIndex: null,
     theme: "all",
     nature: "all",
     status: "all",
+    scope: "all", // "all" for full network, or a specific site_id
     query: "",
     sort: "updated_desc",
     groupByTheme: true,
     view: "gallery",
+    showAllHits: false,
+    isComposing: false,
   };
+
+  const HOT_KEYWORDS = ["水電", "AI Agent", "18歲", "試算表", "國泰", "Antigravity", "免試", "青春期", "NVDA"];
 
   const els = {
     lastSync: document.getElementById("last-sync-time"),
@@ -19,11 +25,14 @@
     themeToggleLabel: document.getElementById("theme-toggle-label"),
     statTotal: document.getElementById("stat-total"),
     statHtmlCount: document.getElementById("stat-html-count"),
+    indexStatusBadge: document.getElementById("index-status-badge"),
     statEditing: document.getElementById("stat-editing"),
     statAutomated: document.getElementById("stat-automated"),
     statCompleted: document.getElementById("stat-completed"),
     statButtons: Array.from(document.querySelectorAll("[data-status-filter]")),
     themeTabs: document.getElementById("theme-tabs"),
+    searchForm: document.getElementById("search-form"),
+    searchScope: document.getElementById("search-scope"),
     searchInput: document.getElementById("search-input"),
     searchClear: document.getElementById("search-clear"),
     natureSelect: document.getElementById("nature-select"),
@@ -34,6 +43,7 @@
     viewButtons: Array.from(document.querySelectorAll("[data-view]")),
     resultSummary: document.getElementById("result-summary"),
     resetBtn: document.getElementById("reset-filters"),
+    searchResultsPanel: document.getElementById("search-results-panel"),
     contentRoot: document.getElementById("content-root"),
     syncHistorySummary: document.getElementById("sync-history-summary"),
     syncHistoryList: document.getElementById("sync-history-list"),
@@ -44,6 +54,7 @@
   };
 
   let toastTimer = null;
+  let urlSyncTimer = null;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -52,6 +63,67 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function normalizeText(str) {
+    return String(str ?? "")
+      .normalize("NFKC")
+      .toLowerCase();
+  }
+
+  function tokenizeQuery(query) {
+    const norm = normalizeText(query).trim();
+    if (!norm) return [];
+    return norm.split(/[\s,、，+|/]+/).filter(Boolean);
+  }
+
+  function tokenMatches(haystackNorm, haystackCompact, token) {
+    if (haystackNorm.includes(token)) return true;
+    const compactTok = token.replace(/\s+/g, "");
+    return compactTok.length >= 2 && haystackCompact.includes(compactTok);
+  }
+
+  function highlightTokens(text, tokens) {
+    const safe = escapeHtml(text);
+    if (!tokens.length) return safe;
+    const uniq = Array.from(new Set(tokens.filter((t) => t.length >= 1))).sort((a, b) => b.length - a.length);
+    if (!uniq.length) return safe;
+    const pattern = new RegExp(`(${uniq.map(escapeRegex).join("|")})`, "gi");
+    return safe.replace(pattern, "<mark>$1</mark>");
+  }
+
+  function buildSnippet(text, tokens, radius = 64) {
+    const src = String(text || "");
+    if (!src) return "";
+    const low = normalizeText(src);
+    let hitIdx = -1;
+    for (const tok of tokens) {
+      const idx = low.indexOf(tok);
+      if (idx !== -1 && (hitIdx === -1 || idx < hitIdx)) {
+        hitIdx = idx;
+      }
+    }
+    if (hitIdx === -1) {
+      return src.length > radius * 2 ? src.slice(0, radius * 2) + "…" : src;
+    }
+    const start = Math.max(0, hitIdx - radius);
+    const end = Math.min(src.length, hitIdx + radius + 50);
+    const prefix = start > 0 ? "…" : "";
+    const suffix = end < src.length ? "…" : "";
+    return prefix + src.slice(start, end) + suffix;
+  }
+
+  function buildTextFragmentUrl(url, tokens) {
+    if (!url || !tokens.length) return url;
+    if (url.includes("#")) return url;
+    // Use the longest meaningful token for native browser Scroll-to-Text Highlight
+    const best = tokens.slice().sort((a, b) => b.length - a.length)[0];
+    if (!best || best.length < 2) return url;
+    return `${url}#:~:text=${encodeURIComponent(best)}`;
   }
 
   function showToast(message) {
@@ -63,7 +135,6 @@
     }, 2200);
   }
 
-  /** Compute days since update dynamically in Taipei date space so it stays fresh even with zero empty commits. */
   function computeLiveDaysSince(site) {
     const dateStr = site.updated_date;
     if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
@@ -76,8 +147,7 @@
         month: "2-digit",
         day: "2-digit",
       }).format(new Date());
-      const msPerDay = 86400000;
-      const diff = Math.floor((Date.parse(nowTpeStr + "T00:00:00Z") - Date.parse(dateStr + "T00:00:00Z")) / msPerDay);
+      const diff = Math.floor((Date.parse(nowTpeStr + "T00:00:00Z") - Date.parse(dateStr + "T00:00:00Z")) / 86400000);
       return Math.max(0, Number.isFinite(diff) ? diff : site.days_since_update || 0);
     } catch (e) {
       return Number.isFinite(site.days_since_update) ? site.days_since_update : 0;
@@ -120,12 +190,14 @@
       const params = new URLSearchParams(window.location.search);
       const validThemes = new Set(["all", ...(state.data.themes || []).map((t) => t.id)]);
       const validNatures = new Set(["all", ...(state.data.natures || []).map((n) => n.id)]);
+      const validScopes = new Set(["all", ...(state.data.sites || []).map((s) => s.id)]);
       const validStatuses = new Set(["all", "editing", "automated", "completed"]);
       const validSorts = new Set(["updated_desc", "created_desc", "created_asc", "commits_desc", "name_asc"]);
 
       const t = params.get("theme");
       const n = params.get("nature");
       const s = params.get("status");
+      const sc = params.get("scope");
       const sort = params.get("sort");
       const v = params.get("view");
       const q = params.get("q");
@@ -134,6 +206,7 @@
       if (t && validThemes.has(t)) state.theme = t;
       if (n && validNatures.has(n)) state.nature = n;
       if (s && validStatuses.has(s)) state.status = s;
+      if (sc && validScopes.has(sc)) state.scope = sc;
       if (sort && validSorts.has(sort)) state.sort = sort;
       if (v === "table" || v === "gallery") state.view = v;
       if (q) {
@@ -144,21 +217,25 @@
     } catch (e) {}
   }
 
-  function syncUrlParams() {
-    try {
-      const params = new URLSearchParams();
-      if (state.theme !== "all") params.set("theme", state.theme);
-      if (state.nature !== "all") params.set("nature", state.nature);
-      if (state.status !== "all") params.set("status", state.status);
-      if (state.sort !== "updated_desc") params.set("sort", state.sort);
-      if (state.view !== "gallery") params.set("view", state.view);
-      if (!state.groupByTheme) params.set("group", "0");
-      if (state.query.trim()) params.set("q", state.query.trim());
+  function scheduleSyncUrlParams() {
+    clearTimeout(urlSyncTimer);
+    urlSyncTimer = setTimeout(() => {
+      try {
+        const params = new URLSearchParams();
+        if (state.theme !== "all") params.set("theme", state.theme);
+        if (state.nature !== "all") params.set("nature", state.nature);
+        if (state.status !== "all") params.set("status", state.status);
+        if (state.scope !== "all") params.set("scope", state.scope);
+        if (state.sort !== "updated_desc") params.set("sort", state.sort);
+        if (state.view !== "gallery") params.set("view", state.view);
+        if (!state.groupByTheme) params.set("group", "0");
+        if (state.query.trim()) params.set("q", state.query.trim());
 
-      const qs = params.toString();
-      const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-      window.history.replaceState(null, "", target);
-    } catch (e) {}
+        const qs = params.toString();
+        const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        window.history.replaceState(null, "", target);
+      } catch (e) {}
+    }, 180);
   }
 
   function copyUrl(url, name) {
@@ -198,8 +275,70 @@
     return parts.length ? parts.join(" · ") : "基準同步";
   }
 
+  function prepareSearchDocs(rawIndex) {
+    if (!rawIndex || !Array.isArray(rawIndex.docs)) return [];
+    return rawIndex.docs.map((doc) => {
+      const titleNorm = normalizeText(doc.title);
+      const siteNorm = normalizeText(doc.site_name);
+      const headingsText = (doc.headings || []).join(" ");
+      const headingsNorm = normalizeText(headingsText);
+      const bodyNorm = normalizeText(doc.text);
+      const fullNorm = `${titleNorm} ${siteNorm} ${headingsNorm} ${bodyNorm}`;
+      return {
+        ...doc,
+        _titleNorm: titleNorm,
+        _siteNorm: siteNorm,
+        _headingsNorm: headingsNorm,
+        _bodyNorm: bodyNorm,
+        _fullNorm: fullNorm,
+        _compact: fullNorm.replace(/\s+/g, ""),
+      };
+    });
+  }
+
+  function runFullTextSearch(tokens) {
+    if (!tokens.length || !state.searchIndex || !state.searchIndex.length) {
+      return { hits: [], siteHitCounts: new Map(), matchedSiteIds: new Set() };
+    }
+
+    const hits = [];
+    const siteHitCounts = new Map();
+    const matchedSiteIds = new Set();
+
+    for (const doc of state.searchIndex) {
+      if (state.scope !== "all" && doc.site_id !== state.scope) continue;
+      if (state.theme !== "all" && doc.theme_id !== state.theme) continue;
+      if (state.nature !== "all" && doc.nature_id !== state.nature) continue;
+      if (state.status !== "all" && doc.status_id !== state.status) continue;
+
+      let allMatch = true;
+      let score = 0;
+      for (const tok of tokens) {
+        if (!tokenMatches(doc._fullNorm, doc._compact, tok)) {
+          allMatch = false;
+          break;
+        }
+        if (doc._titleNorm.includes(tok)) score += 12;
+        if (doc._siteNorm.includes(tok)) score += 8;
+        if (doc._headingsNorm.includes(tok)) score += 6;
+        if (doc._bodyNorm.includes(tok)) score += 2;
+      }
+
+      if (!allMatch) continue;
+      // Slightly prefer subpages/cases over generic home when body matched equally
+      if (doc.kind && doc.kind !== "網站首頁") score += 1;
+
+      hits.push({ doc, score });
+      matchedSiteIds.add(doc.site_id);
+      siteHitCounts.set(doc.site_id, (siteHitCounts.get(doc.site_id) || 0) + 1);
+    }
+
+    hits.sort((a, b) => b.score - a.score || (b.doc.updated_date || "").localeCompare(a.doc.updated_date || ""));
+    return { hits, siteHitCounts, matchedSiteIds };
+  }
+
   function renderControlsMetadata() {
-    const { stats, themes, natures, generated_at_taipei, sync_slot, sync_slot_label, sync_id, excluded_repos, recent_syncs } = state.data;
+    const { stats, themes, natures, sites, generated_at_taipei, sync_slot, sync_slot_label, sync_id, excluded_repos, recent_syncs } = state.data;
 
     const shortSync = (generated_at_taipei || "").replace(/^\d{4}-/, "");
     els.lastSync.textContent = shortSync || generated_at_taipei;
@@ -215,6 +354,18 @@
     els.statEditing.textContent = String(stats.by_status.editing);
     els.statAutomated.textContent = String(stats.by_status.automated);
     els.statCompleted.textContent = String(stats.by_status.completed);
+
+    // Search Scope dropdown (All network + every individual website)
+    const scopeOptions = [`<option value="all">全網內文 (${stats.published_sites} 站)</option>`].concat(
+      sites
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, "zh-Hant"))
+        .map((s) => {
+          const shortName = s.name.length > 16 ? s.name.slice(0, 16) + "…" : s.name;
+          return `<option value="${escapeHtml(s.id)}">單站：${escapeHtml(shortName)}</option>`;
+        })
+    );
+    els.searchScope.innerHTML = scopeOptions.join("");
 
     // Theme tabs
     const allTab = `<button type="button" class="theme-tab ${state.theme === "all" ? "is-active" : ""}" data-theme-id="all" role="tab" aria-selected="${state.theme === "all"}">全部主題 <span class="theme-tab-count">${stats.published_sites}</span></button>`;
@@ -264,29 +415,31 @@
     els.footerMeta.textContent = `SYNC ${sync_id || ""} · SCANNED ${stats.total_scanned_repos} REPOS · PUBLISHED ${stats.published_sites} SITES · ${generated_at_taipei} UTC+8`;
   }
 
-  function getFilteredSites() {
-    const q = state.query.trim().toLowerCase();
+  function getFilteredSites(tokens, fullTextResult) {
     let list = state.data.sites.filter((site) => {
+      if (state.scope !== "all" && site.id !== state.scope) return false;
       if (state.theme !== "all" && site.theme_id !== state.theme) return false;
       if (state.nature !== "all" && site.nature_id !== state.nature) return false;
       if (state.status !== "all" && site.status_id !== state.status) return false;
-      if (q) {
+      if (tokens.length) {
+        if (fullTextResult.matchedSiteIds.has(site.id)) return true;
         const subText = (site.subpages || []).map((p) => `${p.title} ${p.path}`).join(" ");
-        const haystack = [
-          site.name,
-          site.repo,
-          site.summary,
-          site.theme_label,
-          site.nature_label,
-          site.status_label,
-          site.schedule_label,
-          site.latest_commit_message,
-          (site.tags || []).join(" "),
-          subText,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
+        const haystack = normalizeText(
+          [
+            site.name,
+            site.repo,
+            site.summary,
+            site.theme_label,
+            site.nature_label,
+            site.status_label,
+            site.schedule_label,
+            site.latest_commit_message,
+            (site.tags || []).join(" "),
+            subText,
+          ].join(" ")
+        );
+        const compact = haystack.replace(/\s+/g, "");
+        if (!tokens.every((tok) => tokenMatches(haystack, compact, tok))) return false;
       }
       return true;
     });
@@ -299,15 +452,114 @@
       name_asc: (a, b) => a.name.localeCompare(b.name, "zh-Hant"),
     };
 
-    return list.slice().sort(sorters[state.sort] || sorters.updated_desc);
+    const sorted = list.slice().sort(sorters[state.sort] || sorters.updated_desc);
+    if (tokens.length) {
+      // Rank sites with more full-text matches higher while preserving sort tie-breaker
+      sorted.sort((a, b) => (fullTextResult.siteHitCounts.get(b.id) || 0) - (fullTextResult.siteHitCounts.get(a.id) || 0));
+    }
+    return sorted;
   }
 
-  function renderCard(site, showThemeInline) {
+  function renderSearchResultsPanel(tokens, fullTextResult) {
+    if (!tokens.length) {
+      els.searchResultsPanel.hidden = true;
+      els.searchResultsPanel.innerHTML = "";
+      return;
+    }
+
+    const { hits, siteHitCounts } = fullTextResult;
+    const scopeSite = state.scope !== "all" ? state.data.sites.find((s) => s.id === state.scope) : null;
+    const scopeLabel = scopeSite ? `「${scopeSite.name}」站內` : "全網內文";
+    const siteMap = new Map(state.data.sites.map((s) => [s.id, s]));
+
+    if (!hits.length) {
+      els.searchResultsPanel.hidden = false;
+      els.searchResultsPanel.innerHTML = `
+        <div class="sr-header">
+          <p class="sr-title">${escapeHtml(scopeLabel)}找不到包含「<strong>${escapeHtml(state.query.trim())}</strong>」的內文片段</p>
+          <div class="sr-actions">
+            ${state.scope !== "all" ? `<button type="button" class="sr-chip" data-scope-switch="all">改搜全網 18 站</button>` : ""}
+            <button type="button" class="reset-btn" data-clear-search="1">清除搜尋</button>
+          </div>
+        </div>
+        <div class="sr-chips">
+          <span class="result-summary">試試熱門關鍵字：</span>
+          ${HOT_KEYWORDS.map((kw) => `<button type="button" class="sr-chip" data-quick-kw="${escapeHtml(kw)}">${escapeHtml(kw)}</button>`).join("")}
+        </div>
+      `;
+      return;
+    }
+
+    const uniqueSiteIds = Array.from(siteHitCounts.keys());
+    const limit = state.showAllHits ? hits.length : 8;
+    const shown = hits.slice(0, limit);
+
+    const chipsHtml =
+      uniqueSiteIds.length > 1 || state.scope !== "all"
+        ? `<div class="sr-chips">
+            <button type="button" class="sr-chip ${state.scope === "all" ? "is-active" : ""}" data-scope-switch="all">全網命中 (${hits.length})</button>
+            ${uniqueSiteIds
+              .map((sid) => {
+                const s = siteMap.get(sid);
+                const label = s ? (s.name.length > 14 ? s.name.slice(0, 14) + "…" : s.name) : sid;
+                return `<button type="button" class="sr-chip ${state.scope === sid ? "is-active" : ""}" data-scope-switch="${escapeHtml(sid)}">${escapeHtml(label)} (${siteHitCounts.get(sid)})</button>`;
+              })
+              .join("")}
+          </div>`
+        : "";
+
+    const itemsHtml = shown
+      .map(({ doc }) => {
+        const jumpUrl = buildTextFragmentUrl(doc.url, tokens);
+        const parentSite = siteMap.get(doc.site_id);
+        const snippetRaw = buildSnippet(doc.text || (doc.headings || []).join(" · "), tokens);
+        return `
+          <article class="sr-item">
+            <div class="sr-meta">
+              <span class="sr-site-label">${escapeHtml(doc.site_name)}</span>
+              <span>
+                <span class="sr-kind">${escapeHtml(doc.kind || "頁面")}</span>
+                <span class="mono" style="margin-left:4px;">${escapeHtml(doc.updated_date || "")}</span>
+              </span>
+            </div>
+            <h4 class="sr-doc-title">
+              <a href="${escapeHtml(jumpUrl)}" target="_blank" rel="noopener noreferrer">${highlightTokens(doc.title, tokens)}</a>
+            </h4>
+            <p class="sr-snippet">${highlightTokens(snippetRaw, tokens)}</p>
+            <div class="sr-item-foot">
+              <a class="sr-jump" href="${escapeHtml(jumpUrl)}" target="_blank" rel="noopener noreferrer">直達命中處並高亮 ↗</a>
+              ${parentSite ? `<a class="tbl-copy" style="text-decoration:none;" href="${escapeHtml(parentSite.url)}" target="_blank" rel="noopener noreferrer">該站首頁</a>` : ""}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    const moreHtml =
+      hits.length > limit
+        ? `<div class="sr-more-wrap"><button type="button" class="btn-ghost" data-expand-hits="1">展開全部 ${hits.length} 筆內文命中</button></div>`
+        : "";
+
+    els.searchResultsPanel.hidden = false;
+    els.searchResultsPanel.innerHTML = `
+      <div class="sr-header">
+        <p class="sr-title">${escapeHtml(scopeLabel)}共找到 <strong>${hits.length}</strong> 筆內文命中（橫跨 <strong>${uniqueSiteIds.length}</strong> 個網站）· 關鍵字「${escapeHtml(state.query.trim())}」</p>
+        <div class="sr-actions">
+          <button type="button" class="reset-btn" data-clear-search="1">清除搜尋</button>
+        </div>
+      </div>
+      ${chipsHtml}
+      <div class="sr-list">${itemsHtml}</div>
+      ${moreHtml}
+    `;
+  }
+
+  function renderCard(site, showThemeInline, tokens, hitCount) {
     const statusClass = `is-${site.status_id}`;
     const liveDays = computeLiveDaysSince(site);
     const tagsHtml = (site.tags || [])
       .slice(0, 3)
-      .map((tag) => `<span class="tag-item">${escapeHtml(tag)}</span>`)
+      .map((tag) => `<span class="tag-item">${highlightTokens(tag, tokens)}</span>`)
       .join("");
 
     const subpages = site.subpages || [];
@@ -318,7 +570,7 @@
             ${subpages
               .map(
                 (sp) =>
-                  `<li><a href="${escapeHtml(sp.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(sp.title)}</span><span aria-hidden="true">↗</span></a></li>`
+                  `<li><a href="${escapeHtml(sp.url)}" target="_blank" rel="noopener noreferrer"><span>${highlightTokens(sp.title, tokens)}</span><span aria-hidden="true">↗</span></a></li>`
               )
               .join("")}
           </ul>
@@ -327,6 +579,7 @@
 
     const activityMain = site.has_schedule ? site.schedule_label || "每日排程" : `${site.commit_count} 次提交`;
     const activitySub = site.has_schedule ? `累計 ${site.commit_count} 次 · HTTP ${site.http_status}` : `HTTP ${site.http_status}`;
+    const hitBadge = hitCount > 0 ? `<span class="sr-hit-badge">命中 ${hitCount} 處內文</span>` : "";
 
     return `
       <article class="site-card" data-site-id="${escapeHtml(site.id)}">
@@ -335,12 +588,15 @@
             <span class="status-dot" aria-hidden="true"></span>
             ${escapeHtml(site.status_label)}
           </span>
-          <span class="nature-chip">${escapeHtml(site.nature_label)}</span>
+          <div style="display:inline-flex;align-items:center;gap:5px;">
+            ${hitBadge}
+            <span class="nature-chip">${escapeHtml(site.nature_label)}</span>
+          </div>
         </div>
 
         <div class="card-title-block">
           <h3 class="card-title">
-            <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(site.name)}</a>
+            <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">${highlightTokens(site.name, tokens)}</a>
           </h3>
           <div class="card-slug">
             <span>${escapeHtml(site.repo)}</span>
@@ -348,7 +604,7 @@
           </div>
         </div>
 
-        <p class="card-summary">${escapeHtml(site.summary)}</p>
+        <p class="card-summary">${highlightTokens(site.summary, tokens)}</p>
 
         ${tagsHtml ? `<div class="tag-row">${tagsHtml}</div>` : ""}
 
@@ -392,9 +648,9 @@
     `;
   }
 
-  function renderGallery(sites) {
-    if (!state.groupByTheme || state.theme !== "all") {
-      return `<div class="card-grid">${sites.map((s) => renderCard(s, state.theme === "all")).join("")}</div>`;
+  function renderGallery(sites, tokens, siteHitCounts) {
+    if (!state.groupByTheme || state.theme !== "all" || tokens.length > 0) {
+      return `<div class="card-grid">${sites.map((s) => renderCard(s, true, tokens, siteHitCounts.get(s.id) || 0)).join("")}</div>`;
     }
 
     return state.data.themes
@@ -412,7 +668,7 @@
               <p class="theme-desc">${escapeHtml(theme.description)}</p>
             </div>
             <div class="card-grid">
-              ${group.map((s) => renderCard(s, false)).join("")}
+              ${group.map((s) => renderCard(s, false, tokens, siteHitCounts.get(s.id) || 0)).join("")}
             </div>
           </section>
         `;
@@ -420,7 +676,7 @@
       .join("");
   }
 
-  function renderTable(sites) {
+  function renderTable(sites, tokens) {
     const rows = sites
       .map((site) => {
         const shortUrl = site.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -430,7 +686,7 @@
           <tr>
             <td>
               <div class="tbl-site-name">
-                <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(site.name)}</a>
+                <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">${highlightTokens(site.name, tokens)}</a>
                 <span class="tbl-url">${escapeHtml(shortUrl)}</span>
               </div>
             </td>
@@ -489,11 +745,12 @@
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", String(active));
     });
+    els.searchScope.value = state.scope;
     els.natureSelect.value = state.nature;
     els.statusSelect.value = state.status;
     els.sortSelect.value = state.sort;
     els.groupToggle.checked = state.groupByTheme;
-    els.groupToggleWrap.style.opacity = state.view === "gallery" && state.theme === "all" ? "1" : "0.45";
+    els.groupToggleWrap.style.opacity = state.view === "gallery" && state.theme === "all" && !state.query.trim() ? "1" : "0.45";
     els.searchClear.hidden = !state.query;
 
     els.viewButtons.forEach((btn) => {
@@ -501,33 +758,43 @@
     });
 
     const hasActiveFilters =
-      state.theme !== "all" || state.nature !== "all" || state.status !== "all" || state.query.trim() !== "";
+      state.theme !== "all" ||
+      state.nature !== "all" ||
+      state.status !== "all" ||
+      state.scope !== "all" ||
+      state.query.trim() !== "";
     els.resetBtn.hidden = !hasActiveFilters;
   }
 
   function render() {
     if (!state.data) return;
     syncControlStates();
-    syncUrlParams();
-    const sites = getFilteredSites();
+    scheduleSyncUrlParams();
+
+    const tokens = tokenizeQuery(state.query);
+    const fullTextResult = runFullTextSearch(tokens);
+    renderSearchResultsPanel(tokens, fullTextResult);
+
+    const sites = getFilteredSites(tokens, fullTextResult);
     const total = state.data.stats.published_sites;
 
     els.resultSummary.textContent =
       sites.length === total
-        ? `共收錄 ${total} 個公開發佈網站（皆已驗證可公開瀏覽）`
-        : `符合條件：${sites.length} / ${total} 個公開發佈網站`;
+        ? `共收錄 ${total} 個公開發佈網站`
+        : `符合條件：${sites.length} / ${total} 個網站`;
 
     if (!sites.length) {
       els.contentRoot.innerHTML = `
         <div class="empty-state">
           <h3>找不到符合條件的公開網站</h3>
-          <p>請嘗試調整主題、性質、狀態篩選或清除搜尋關鍵字。</p>
+          <p>請嘗試調整搜尋範圍、主題或性質篩選，或點擊上方熱門關鍵字測試全網搜尋。</p>
         </div>
       `;
       return;
     }
 
-    els.contentRoot.innerHTML = state.view === "table" ? renderTable(sites) : renderGallery(sites);
+    els.contentRoot.innerHTML =
+      state.view === "table" ? renderTable(sites, tokens) : renderGallery(sites, tokens, fullTextResult.siteHitCounts);
   }
 
   function bindEvents() {
@@ -542,6 +809,12 @@
       const btn = e.target.closest(".theme-tab");
       if (!btn) return;
       state.theme = btn.dataset.themeId || "all";
+      render();
+    });
+
+    els.searchScope.addEventListener("change", () => {
+      state.scope = els.searchScope.value || "all";
+      state.showAllHits = false;
       render();
     });
 
@@ -572,13 +845,33 @@
       });
     });
 
-    els.searchInput.addEventListener("input", () => {
+    // Proper CJK IME-safe live search + explicit form submit
+    els.searchInput.addEventListener("compositionstart", () => {
+      state.isComposing = true;
+    });
+    els.searchInput.addEventListener("compositionend", () => {
+      state.isComposing = false;
       state.query = els.searchInput.value;
+      state.showAllHits = false;
+      render();
+    });
+    els.searchInput.addEventListener("input", () => {
+      if (state.isComposing) return;
+      state.query = els.searchInput.value;
+      state.showAllHits = false;
+      render();
+    });
+
+    els.searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.query = els.searchInput.value;
+      state.showAllHits = false;
       render();
     });
 
     els.searchClear.addEventListener("click", () => {
       state.query = "";
+      state.showAllHits = false;
       els.searchInput.value = "";
       els.searchInput.focus();
       render();
@@ -588,9 +881,42 @@
       state.theme = "all";
       state.nature = "all";
       state.status = "all";
+      state.scope = "all";
       state.query = "";
+      state.showAllHits = false;
       els.searchInput.value = "";
       render();
+    });
+
+    els.searchResultsPanel.addEventListener("click", (e) => {
+      const clearBtn = e.target.closest("[data-clear-search]");
+      if (clearBtn) {
+        state.query = "";
+        state.showAllHits = false;
+        els.searchInput.value = "";
+        render();
+        return;
+      }
+      const scopeBtn = e.target.closest("[data-scope-switch]");
+      if (scopeBtn) {
+        state.scope = scopeBtn.dataset.scopeSwitch || "all";
+        state.showAllHits = false;
+        render();
+        return;
+      }
+      const kwBtn = e.target.closest("[data-quick-kw]");
+      if (kwBtn) {
+        state.query = kwBtn.dataset.quickKw || "";
+        state.showAllHits = false;
+        els.searchInput.value = state.query;
+        render();
+        return;
+      }
+      const expandBtn = e.target.closest("[data-expand-hits]");
+      if (expandBtn) {
+        state.showAllHits = true;
+        render();
+      }
     });
 
     els.contentRoot.addEventListener("click", (e) => {
@@ -612,10 +938,27 @@
   async function bootstrap() {
     initThemeToggle();
     bindEvents();
+    const bust = Date.now();
     try {
-      const res = await fetch(`data/sites.json?v=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      state.data = await res.json();
+      const [sitesRes, indexRes] = await Promise.all([
+        fetch(`data/sites.json?v=${bust}`, { cache: "no-store" }),
+        fetch(`data/search_index.json?v=${bust}`, { cache: "no-store" }).catch(() => null),
+      ]);
+      if (!sitesRes.ok) throw new Error(`HTTP ${sitesRes.status}`);
+      state.data = await sitesRes.json();
+
+      if (indexRes && indexRes.ok) {
+        const rawIdx = await indexRes.json();
+        state.searchIndex = prepareSearchDocs(rawIdx);
+        if (els.indexStatusBadge) {
+          els.indexStatusBadge.textContent = `全文索引 ${state.searchIndex.length} 篇`;
+          els.indexStatusBadge.title = `已索引全站 ${rawIdx.total_sites} 個網站共 ${state.searchIndex.length} 份頁面與資料`;
+          els.indexStatusBadge.hidden = false;
+        }
+      } else {
+        state.searchIndex = [];
+      }
+
       renderControlsMetadata();
       readQueryParams();
       render();

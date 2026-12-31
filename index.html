@@ -65,24 +65,31 @@
   </header>
 
   <main class="container main-shell">
-    <!-- Compact Precision Filter & Sort Bar -->
-    <section class="controls-panel" aria-label="篩選與排序工具列">
+    <!-- Compact Precision Filter & Full-Network Search Bar -->
+    <section class="controls-panel" aria-label="全網搜尋、篩選與排序工具列">
       <div class="controls-row-top">
         <div class="theme-tabs" id="theme-tabs" role="tablist" aria-label="依主題分類"></div>
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
-            <path d="M13.6 13.6L17.2 17.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-          <input
-            type="search"
-            id="search-input"
-            class="search-input"
-            placeholder="搜尋網站、代號或子頁… (/)"
-            autocomplete="off"
-          />
-          <button type="button" class="search-clear" id="search-clear" aria-label="清除搜尋" hidden>&times;</button>
-        </div>
+        <form class="search-form" id="search-form" role="search" aria-label="搜尋全網與各站關鍵字">
+          <select id="search-scope" class="search-scope" aria-label="搜尋範圍">
+            <option value="all">全網內文</option>
+          </select>
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+              <path d="M13.6 13.6L17.2 17.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="搜全網／各站關鍵字（空白多詞，按 / ）"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="search-clear" id="search-clear" aria-label="清除搜尋" hidden>&times;</button>
+          </div>
+          <button type="submit" class="search-submit" id="search-submit">搜尋</button>
+        </form>
       </div>
 
       <div class="controls-row-bottom">
@@ -105,6 +112,7 @@
           </select>
           <span class="result-summary" id="result-summary">讀取中…</span>
           <span class="html-badge mono" id="stat-html-count" hidden></span>
+          <span class="html-badge mono" id="index-status-badge" hidden></span>
           <button type="button" class="reset-btn" id="reset-filters" hidden>重設</button>
         </div>
 
@@ -120,6 +128,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Full-Network & Per-Site Keyword Search Results Panel -->
+    <section id="search-results-panel" class="search-results-panel" aria-live="polite" hidden></section>
 
     <!-- Main Dynamic Content -->
     <section id="content-root" class="content-root" aria-live="polite">
