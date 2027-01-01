@@ -1,6 +1,30 @@
 {
-  "updated_at_taipei": "2026-12-31 15:07",
+  "updated_at_taipei": "2027-01-01 15:21",
   "entries": [
+    {
+      "id": "2027-01-01-pm",
+      "date": "2027-01-01",
+      "slot": "pm",
+      "slot_label": "15:30 午後",
+      "synced_at_taipei": "2027-01-01 15:21",
+      "published_sites": 18,
+      "total_html_files": 35,
+      "hub_return_count": 18,
+      "fingerprint": "905fe008f13b",
+      "changes": {
+        "added": [],
+        "updated": [
+          {
+            "id": "daily-ai-agent-ideas",
+            "name": "全球每日 AI Agent 實戰點子日報",
+            "updated_date": "2027-01-01",
+            "commit_message": "feat(daily): publish 2027-01-01 15:00-pm global AI Agent 5 cases"
+          }
+        ],
+        "status_changed": [],
+        "removed": []
+      }
+    },
     {
       "id": "2026-12-31-pm",
       "date": "2026-12-31",
