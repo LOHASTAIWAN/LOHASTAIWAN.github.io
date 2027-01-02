@@ -104,11 +104,17 @@
             <option value="completed">已穩定完成</option>
           </select>
           <select id="sort-select" class="select-control" aria-label="排序方式">
-            <option value="updated_desc">最近更新</option>
+            <option value="updated_desc">最近更新（新→舊）</option>
+            <option value="updated_asc">最早更新（舊→新）</option>
             <option value="created_desc">最新建立</option>
             <option value="created_asc">最早建立</option>
             <option value="commits_desc">提交最多</option>
-            <option value="name_asc">名稱排序</option>
+            <option value="pages_desc">子頁面最多</option>
+            <option value="theme_asc">依主題分類</option>
+            <option value="nature_asc">依網站性質</option>
+            <option value="status_asc">依運行狀態</option>
+            <option value="name_asc">名稱排序（A→Z）</option>
+            <option value="name_desc">名稱反序（Z→A）</option>
           </select>
           <span class="result-summary" id="result-summary">讀取中…</span>
           <span class="html-badge mono" id="stat-html-count" hidden></span>

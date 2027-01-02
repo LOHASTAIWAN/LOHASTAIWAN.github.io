@@ -195,7 +195,19 @@
       const validNatures = new Set(["all", ...(state.data.natures || []).map((n) => n.id)]);
       const validScopes = new Set(["all", ...(state.data.sites || []).map((s) => s.id)]);
       const validStatuses = new Set(["all", "editing", "automated", "completed"]);
-      const validSorts = new Set(["updated_desc", "created_desc", "created_asc", "commits_desc", "name_asc"]);
+      const validSorts = new Set([
+        "updated_desc",
+        "updated_asc",
+        "created_desc",
+        "created_asc",
+        "commits_desc",
+        "pages_desc",
+        "theme_asc",
+        "nature_asc",
+        "status_asc",
+        "name_asc",
+        "name_desc",
+      ]);
 
       const t = params.get("theme");
       const n = params.get("nature");
@@ -449,12 +461,19 @@
       return true;
     });
 
+    const statusRank = { automated: 0, editing: 1, completed: 2 };
     const sorters = {
-      updated_desc: (a, b) => b.updated_at.localeCompare(a.updated_at) || b.created_at.localeCompare(a.created_at),
-      created_desc: (a, b) => b.created_at.localeCompare(a.created_at) || b.updated_at.localeCompare(a.updated_at),
-      created_asc: (a, b) => a.created_at.localeCompare(b.created_at),
-      commits_desc: (a, b) => (b.commit_count || 0) - (a.commit_count || 0) || b.updated_at.localeCompare(a.updated_at),
-      name_asc: (a, b) => a.name.localeCompare(b.name, "zh-Hant"),
+      updated_desc: (a, b) => (b.updated_at || "").localeCompare(a.updated_at || "") || (b.created_at || "").localeCompare(a.created_at || ""),
+      updated_asc: (a, b) => (a.updated_at || "").localeCompare(b.updated_at || "") || (a.created_at || "").localeCompare(b.created_at || ""),
+      created_desc: (a, b) => (b.created_at || "").localeCompare(a.created_at || "") || (b.updated_at || "").localeCompare(a.updated_at || ""),
+      created_asc: (a, b) => (a.created_at || "").localeCompare(b.created_at || ""),
+      commits_desc: (a, b) => (b.commit_count || 0) - (a.commit_count || 0) || (b.updated_at || "").localeCompare(a.updated_at || ""),
+      pages_desc: (a, b) => (b.html_count || 0) - (a.html_count || 0) || (b.updated_at || "").localeCompare(a.updated_at || ""),
+      theme_asc: (a, b) => (a.theme_label || "").localeCompare(b.theme_label || "", "zh-Hant") || (b.updated_at || "").localeCompare(a.updated_at || ""),
+      nature_asc: (a, b) => (a.nature_label || "").localeCompare(b.nature_label || "", "zh-Hant") || (b.updated_at || "").localeCompare(a.updated_at || ""),
+      status_asc: (a, b) => (statusRank[a.status_id] ?? 9) - (statusRank[b.status_id] ?? 9) || (b.updated_at || "").localeCompare(a.updated_at || ""),
+      name_asc: (a, b) => (a.name || "").localeCompare(b.name || "", "zh-Hant"),
+      name_desc: (a, b) => (b.name || "").localeCompare(a.name || "", "zh-Hant"),
     };
 
     const sorted = list.slice().sort(sorters[state.sort] || sorters.updated_desc);

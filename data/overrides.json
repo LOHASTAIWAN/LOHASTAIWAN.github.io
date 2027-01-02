@@ -24,11 +24,11 @@
       "tags": ["每日自動晨報", "美台韓供應鏈", "總體經濟"]
     },
     "gemini-archive": {
-      "display_name": "Gemini 對話紀錄互動式知識庫",
+      "display_name": "Gemini 智庫電子書｜AI 知識煉金歸檔",
       "theme_id": "ai-tools",
       "nature_id": "automated-intel",
-      "summary": "結合本地 Playwright 增量抓取、雙格式 JSON 相容與隱私過濾機制，每日 21:40 自動同步至 GitHub Pages 的互動式 Gemini 知識檢索庫。",
-      "tags": ["每日自動同步", "Gemini 知識庫", "增量歸檔"]
+      "summary": "結合 Playwright 增量抓取與 Gemini API 知識煉金中台，每日 21:40 自動補齊含金量評分、邏輯論證鏈、Mermaid 流程圖、對比表與三維度思考，並以暖心米白精裝電子書介面呈現。",
+      "tags": ["AI 知識煉金", "精裝電子書", "Mermaid 圖表", "每日自動同步"]
     },
     "gemini-chat-archive": {
       "display_name": "Gemini & Antigravity 全對話時間軸彙整庫",
