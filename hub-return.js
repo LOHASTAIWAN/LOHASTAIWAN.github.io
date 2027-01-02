@@ -2,10 +2,10 @@
   "use strict";
 
   const HUB_URL = "https://lohastaiwan.github.io/";
+  const TEACHER_AUTH_SRC = "https://lohastaiwan.github.io/cyhs-teacher-auth/teacher-auth.js";
   const DISMISS_KEY = "lohas_hub_return_dismissed_v1";
   const CYHS_SSO_KEY = "cyhs_teacher_sso_v1";
-  const CYHS_TEACHER_HASH = "4cfd9d60e534cc2e69b0c245";
-  const SHEETMASTER_TEACHER_KEY = "SHEETMASTER_TEACHER_AUTH_V1";
+  const FALLBACK_TEACHER_HASH = "d5c5cc4f727653784c15deb9";
 
   // One-way FNV-1a hashes of personal-only repos (no plaintext personal repo names exposed).
   // Fail-closed by default: any classroom/shared/campus or unlisted repo REQUIRES verified teacher login.
@@ -53,7 +53,6 @@
     return;
   }
 
-  // Allow script attribute override: data-hub-gate="teacher" forces teacher auth on any page
   let forceTeacherGate = false;
   try {
     const cs = document.currentScript;
@@ -65,6 +64,27 @@
   const isPersonalSite = !forceTeacherGate && Boolean(repoSlug) && PERSONAL_REPO_HASHES.has(fnv1a(repoSlug));
   const requireTeacherAuth = !isPersonalSite;
 
+  // Dynamically load master cyhs-teacher-auth/teacher-auth.js on teacher-gated pages so
+  // updating TEACHER_HASH in cyhs-teacher-auth automatically propagates everywhere in 1 step!
+  function ensureMasterAuthLoaded(onReady) {
+    if (!requireTeacherAuth) return;
+    if (window.CYHS_TEACHER_AUTH && typeof window.CYHS_TEACHER_AUTH.isLoggedIn === "function") {
+      return;
+    }
+    try {
+      const existing = document.querySelector('script[src*="cyhs-teacher-auth/teacher-auth.js"]');
+      if (existing) {
+        existing.addEventListener("load", onReady, { once: true });
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = TEACHER_AUTH_SRC;
+      s.async = true;
+      s.addEventListener("load", onReady, { once: true });
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  }
+
   function isDismissed() {
     try {
       return sessionStorage.getItem(DISMISS_KEY) === "1";
@@ -73,49 +93,22 @@
     }
   }
 
-  function hasValidCyhsTeacherSso() {
+  function isTeacherAuthenticated() {
+    // Primary: live Single Source of Truth from cyhs-teacher-auth/teacher-auth.js
     try {
-      if (
-        window.CYHS_TEACHER_AUTH &&
-        typeof window.CYHS_TEACHER_AUTH.isLoggedIn === "function" &&
-        window.CYHS_TEACHER_AUTH.isLoggedIn() === true
-      ) {
-        return true;
+      if (window.CYHS_TEACHER_AUTH && typeof window.CYHS_TEACHER_AUTH.isLoggedIn === "function") {
+        return window.CYHS_TEACHER_AUTH.isLoggedIn() === true;
       }
     } catch (e) {}
+    // Offline fallback only when teacher-auth.js has not loaded yet
     try {
       const raw = localStorage.getItem(CYHS_SSO_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw);
-      return Boolean(parsed && parsed.role === "teacher" && parsed.hash === CYHS_TEACHER_HASH);
+      return Boolean(parsed && parsed.role === "teacher" && parsed.hash === FALLBACK_TEACHER_HASH);
     } catch (e) {
       return false;
     }
-  }
-
-  function hasClassroomLocalTeacherAuth() {
-    if (repoSlug !== "cloud-search-quest") return false;
-    // SheetMaster (cloud-search-quest/sheets-quest.html) teacher session
-    try {
-      if (sessionStorage.getItem(SHEETMASTER_TEACHER_KEY) === "1") {
-        return true;
-      }
-    } catch (e) {}
-    // CyberCloud (cloud-search-quest/index.html) active teacher admin screen
-    try {
-      const adminEl = document.getElementById("adminScreen");
-      if (adminEl && !adminEl.classList.contains("hidden")) {
-        const cs = window.getComputedStyle(adminEl);
-        if (cs && cs.display !== "none" && cs.visibility !== "hidden") {
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  function isTeacherAuthenticated() {
-    return hasValidCyhsTeacherSso() || hasClassroomLocalTeacherAuth();
   }
 
   function shouldShowWidget() {
@@ -360,11 +353,12 @@
   }
 
   function init() {
+    ensureMasterAuthLoaded(syncVisibility);
     syncVisibility();
     if (requireTeacherAuth) {
-      // React immediately when teacher logs in or logs out in this tab or another tab
+      window.addEventListener("cyhs-teacher-auth-change", syncVisibility);
       window.addEventListener("storage", (e) => {
-        if (!e.key || e.key === CYHS_SSO_KEY || e.key === SHEETMASTER_TEACHER_KEY) {
+        if (!e.key || e.key === CYHS_SSO_KEY) {
           syncVisibility();
         }
       });
