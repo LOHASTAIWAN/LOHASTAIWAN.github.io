@@ -1,6 +1,85 @@
 {
-  "updated_at_taipei": "2027-01-02 09:23",
+  "updated_at_taipei": "2027-01-02 14:51",
   "entries": [
+    {
+      "id": "2027-01-02-pm",
+      "date": "2027-01-02",
+      "slot": "pm",
+      "slot_label": "15:30 午後",
+      "synced_at_taipei": "2027-01-02 14:51",
+      "published_sites": 19,
+      "total_html_files": 39,
+      "hub_return_count": 19,
+      "fingerprint": "babdae425016",
+      "changes": {
+        "added": [
+          {
+            "id": "moon-phase-adventure-island",
+            "name": "冒險島月相擬合｜從二維到高維的最適直線 × AI 輔助課程遊戲化設計",
+            "url": "https://lohastaiwan.github.io/moon-phase-adventure-island/"
+          }
+        ],
+        "updated": [
+          {
+            "id": "daily-ai-agent-ideas",
+            "name": "全球每日 AI Agent 實戰點子日報",
+            "updated_date": "2027-01-02",
+            "commit_message": "feat(daily): publish 2027-01-02 15:00-pm global AI Agent 5 cases"
+          },
+          {
+            "id": "teen-sexed-ebook",
+            "name": "青春期談談性｜平板互動電子書與思辨教室",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+          },
+          {
+            "id": "interactive-hub",
+            "name": "互動網頁總站（Interactive Hub）",
+            "updated_date": "2027-01-02",
+            "commit_message": "feat: add interactive iPad Classroom management & 2027 Gemini cost calculator guide"
+          },
+          {
+            "id": "cyhs-teacher-auth",
+            "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (teacher-auth.js)"
+          },
+          {
+            "id": "youth-court-simulator",
+            "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+          },
+          {
+            "id": "cloud-search-quest",
+            "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (google_sheets_backend.js)"
+          },
+          {
+            "id": "interactive-hub--antigravity-guide",
+            "name": "Google Antigravity 終極實戰學院",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub--antigravity-ui-encyclopedia",
+            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          }
+        ],
+        "status_changed": [
+          {
+            "id": "cyhs-teacher-auth",
+            "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+            "from": "已完成",
+            "to": "編修中"
+          }
+        ],
+        "removed": []
+      }
+    },
     {
       "id": "2027-01-02-am",
       "date": "2027-01-02",

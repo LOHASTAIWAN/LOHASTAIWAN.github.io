@@ -1,29 +1,29 @@
 {
   "owner": "LOHASTAIWAN",
   "portal_url": "https://lohastaiwan.github.io/",
-  "sync_id": "2027-01-02-am",
+  "sync_id": "2027-01-02-pm",
   "sync_date": "2027-01-02",
-  "sync_slot": "am",
-  "sync_slot_label": "08:30 晨間",
+  "sync_slot": "pm",
+  "sync_slot_label": "15:30 午後",
   "sync_schedule_display": "每日 08:30 晨間 & 15:30 午後（台北時間）",
-  "generated_at_utc": "2027-01-02T01:23:40Z",
-  "generated_at_taipei": "2027-01-02 09:23",
+  "generated_at_utc": "2027-01-02T06:51:14Z",
+  "generated_at_taipei": "2027-01-02 14:51",
   "editing_window_days": 14,
   "stats": {
-    "total_scanned_repos": 20,
-    "published_sites": 18,
-    "published_repos": 16,
-    "total_html_files": 35,
-    "hub_return_count": 18,
+    "total_scanned_repos": 21,
+    "published_sites": 19,
+    "published_repos": 17,
+    "total_html_files": 39,
+    "hub_return_count": 19,
     "missing_hub_return": [],
     "by_status": {
-      "editing": 7,
+      "editing": 9,
       "automated": 4,
-      "completed": 7
+      "completed": 6
     },
     "by_theme": {
       "finance": 3,
-      "ai-tools": 7,
+      "ai-tools": 8,
       "counseling-law": 3,
       "it-edu": 2,
       "admission-campus": 3,
@@ -32,7 +32,7 @@
     "by_nature": {
       "automated-intel": 4,
       "dashboard": 4,
-      "interactive-learning": 6,
+      "interactive-learning": 7,
       "gamified-quest": 2,
       "infrastructure": 2
     }
@@ -115,6 +115,41 @@
   ],
   "sites": [
     {
+      "id": "moon-phase-adventure-island",
+      "repo": "moon-phase-adventure-island",
+      "parent_repo": null,
+      "name": "冒險島月相擬合｜從二維到高維的最適直線 × AI 輔助課程遊戲化設計",
+      "summary": "2026/12/19 臺中一中數學科陳光鴻老師線上講座完整數位彙整站：整合 37 頁講者互動簡報、14 項參與者實作區、五大主題復習講義、七座冒險島與中央島教材題解、可互動填寫工作手冊、16 組 AI PROMPT 彙編與 Netlify 上架指南。",
+      "url": "https://lohastaiwan.github.io/moon-phase-adventure-island/",
+      "repo_url": "https://github.com/LOHASTAIWAN/moon-phase-adventure-island",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "近期持續更新（2027-01-02）・累計 1 次提交",
+      "created_at": "2027-01-02T02:05:20Z",
+      "created_date": "2027-01-02",
+      "updated_at": "2027-01-02T02:05:48Z",
+      "updated_date": "2027-01-02",
+      "days_since_update": 0,
+      "http_status": 200,
+      "has_hub_return": true,
+      "hub_return_policy": "teacher_only",
+      "html_count": 3,
+      "commit_count": 1,
+      "latest_commit_message": "feat: publish integrated interactive portal for Moon Phase Fitting Adventure Island workshop",
+      "language": "HTML",
+      "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
+      "workflows": [],
+      "tags": [],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
       "id": "daily-ai-agent-ideas",
       "repo": "daily-ai-agent-ideas",
       "parent_repo": null,
@@ -128,18 +163,18 @@
       "nature_label": "自動化情報站",
       "status_id": "automated",
       "status_label": "每日自動運行",
-      "status_reason": "每日 08:00 / 15:00 雙時段・最後更新 2027-01-01",
+      "status_reason": "每日 08:00 / 15:00 雙時段・最後更新 2027-01-02",
       "created_at": "2026-12-28T00:42:37Z",
       "created_date": "2026-12-28",
-      "updated_at": "2027-01-01T04:52:21Z",
-      "updated_date": "2027-01-01",
+      "updated_at": "2027-01-02T04:20:52Z",
+      "updated_date": "2027-01-02",
       "days_since_update": 0,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "personal",
       "html_count": 1,
-      "commit_count": 12,
-      "latest_commit_message": "feat(daily): publish 2027-01-01 15:00-pm global AI Agent 5 cases",
+      "commit_count": 13,
+      "latest_commit_message": "feat(daily): publish 2027-01-02 15:00-pm global AI Agent 5 cases",
       "language": "Python",
       "has_schedule": true,
       "schedule_label": "每日 08:00 / 15:00 雙時段",
@@ -159,44 +194,135 @@
       "is_subsite": false
     },
     {
-      "id": "gemini-chat-archive",
-      "repo": "gemini-chat-archive",
+      "id": "teen-sexed-ebook",
+      "repo": "teen-sexed-ebook",
       "parent_repo": null,
-      "name": "Gemini & Antigravity 全對話時間軸彙整庫",
-      "summary": "整合前端 AES-256-GCM 加密鎖、依日期時間／來源／專案智慧分類與雙軌排程同步，每日 22:00 自動更新的跨平台對話時間軸。",
-      "url": "https://lohastaiwan.github.io/gemini-chat-archive/",
-      "repo_url": "https://github.com/LOHASTAIWAN/gemini-chat-archive",
+      "name": "青春期談談性｜平板互動電子書與思辨教室",
+      "summary": "涵蓋 2 章 35 單元之平板互動電子書，結合 70 個 Threads 班級即時思辨主題、動態角色與零輪詢雲端同步機制。",
+      "url": "https://lohastaiwan.github.io/teen-sexed-ebook/",
+      "repo_url": "https://github.com/LOHASTAIWAN/teen-sexed-ebook",
+      "theme_id": "counseling-law",
+      "theme_label": "法治、性平與輔導思辨",
+      "nature_id": "interactive-learning",
+      "nature_label": "互動教學與電子書",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "近期持續更新（2027-01-02）・累計 24 次提交",
+      "created_at": "2026-12-19T02:32:24Z",
+      "created_date": "2026-12-19",
+      "updated_at": "2027-01-02T03:28:16Z",
+      "updated_date": "2027-01-02",
+      "days_since_update": 0,
+      "http_status": 200,
+      "has_hub_return": true,
+      "hub_return_policy": "teacher_only",
+      "html_count": 2,
+      "commit_count": 24,
+      "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)",
+      "language": "JavaScript",
+      "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
+      "workflows": [],
+      "tags": [
+        "性平教育",
+        "互動電子書",
+        "平板教學"
+      ],
+      "subpages": [
+        {
+          "title": "🎬 青春期小劇場：別再裝沒事了！",
+          "path": "case-anime.html",
+          "url": "https://lohastaiwan.github.io/teen-sexed-ebook/case-anime.html"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "interactive-hub",
+      "repo": "interactive-hub",
+      "parent_repo": null,
+      "name": "互動網頁總站（Interactive Hub）",
+      "summary": "收錄由 Antigravity /網頁 工作流所建立的獨立單頁互動作品收藏站，支援深淺主題與卡片檢索。",
+      "url": "https://lohastaiwan.github.io/interactive-hub/",
+      "repo_url": "https://github.com/LOHASTAIWAN/interactive-hub",
       "theme_id": "ai-tools",
       "theme_label": "AI 實戰與開發工具",
-      "nature_id": "automated-intel",
-      "nature_label": "自動化情報站",
-      "status_id": "automated",
-      "status_label": "每日自動運行",
-      "status_reason": "每日 22:00 排程・最後更新 2026-12-31",
-      "created_at": "2026-12-28T06:50:46Z",
-      "created_date": "2026-12-28",
-      "updated_at": "2026-12-31T00:32:06Z",
-      "updated_date": "2026-12-31",
-      "days_since_update": 2,
+      "nature_id": "infrastructure",
+      "nature_label": "共用平台與基礎設施",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "近期持續更新（2027-01-02）・累計 10 次提交",
+      "created_at": "2026-12-05T05:33:33Z",
+      "created_date": "2026-12-05",
+      "updated_at": "2027-01-02T03:15:48Z",
+      "updated_date": "2027-01-02",
+      "days_since_update": 0,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "personal",
-      "html_count": 1,
-      "commit_count": 6,
-      "latest_commit_message": "fix(sync): sync WAL sidecars, add --skip-takeout, surface missing OAuth warnings, and push 2026-12-31 archive (1085 convs)",
-      "language": "Python",
-      "has_schedule": true,
-      "schedule_label": "每日 22:00 排程",
-      "schedule_times_taipei": [
-        "22:00"
-      ],
-      "workflows": [
-        "Daily Gemini Conversation Archive Sync (22:00 Taipei)"
-      ],
+      "html_count": 5,
+      "commit_count": 10,
+      "latest_commit_message": "feat: add interactive iPad Classroom management & 2027 Gemini cost calculator guide",
+      "language": "HTML",
+      "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
+      "workflows": [],
       "tags": [
-        "AES-256 加密鎖",
-        "每日自動同步",
-        "時間軸彙整"
+        "作品子站",
+        "Antigravity /網頁",
+        "共用總站"
+      ],
+      "subpages": [
+        {
+          "title": "台灣生生有平板 iPad 課堂控管 × Gemini AI 額度試算完全指南",
+          "path": "pages/ipad-classroom-ai-guide/index.html",
+          "url": "https://lohastaiwan.github.io/interactive-hub/pages/ipad-classroom-ai-guide/"
+        },
+        {
+          "title": "互動網頁總站使用指南（範例頁）",
+          "path": "pages/welcome-demo/index.html",
+          "url": "https://lohastaiwan.github.io/interactive-hub/pages/welcome-demo/"
+        }
+      ],
+      "is_subsite": false
+    },
+    {
+      "id": "cyhs-teacher-auth",
+      "repo": "cyhs-teacher-auth",
+      "parent_repo": null,
+      "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+      "summary": "供長億高中國中部所有 GitHub Pages 教學網頁串接的共用教師驗證模組，集中管理 SHA-256 雜湊與跨站單一登入。",
+      "url": "https://lohastaiwan.github.io/cyhs-teacher-auth/",
+      "repo_url": "https://github.com/LOHASTAIWAN/cyhs-teacher-auth",
+      "theme_id": "admission-campus",
+      "theme_label": "升學簡章與校務系統",
+      "nature_id": "infrastructure",
+      "nature_label": "共用平台與基礎設施",
+      "status_id": "editing",
+      "status_label": "編修中",
+      "status_reason": "近期持續更新（2027-01-02）・累計 5 次提交",
+      "created_at": "2026-12-02T02:14:33Z",
+      "created_date": "2026-12-02",
+      "updated_at": "2027-01-02T03:28:13Z",
+      "updated_date": "2027-01-02",
+      "days_since_update": 0,
+      "http_status": 200,
+      "has_hub_return": true,
+      "hub_return_policy": "teacher_only",
+      "html_count": 1,
+      "commit_count": 5,
+      "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (teacher-auth.js)",
+      "language": "HTML",
+      "has_schedule": false,
+      "schedule_label": "",
+      "schedule_times_taipei": [],
+      "workflows": [],
+      "tags": [
+        "教師驗證",
+        "跨站 SSO",
+        "共用模組"
       ],
       "subpages": [],
       "is_subsite": false
@@ -215,18 +341,18 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "近期持續更新（2026-12-31）・累計 60 次提交",
+      "status_reason": "近期持續更新（2027-01-02）・累計 64 次提交",
       "created_at": "2026-11-30T06:40:36Z",
       "created_date": "2026-11-30",
-      "updated_at": "2026-12-31T06:47:24Z",
-      "updated_date": "2026-12-31",
-      "days_since_update": 1,
+      "updated_at": "2027-01-02T03:28:15Z",
+      "updated_date": "2027-01-02",
+      "days_since_update": 0,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "teacher_only",
       "html_count": 11,
-      "commit_count": 60,
-      "latest_commit_message": "fix(whiteboard,newyear): fix garbled JS leak, remove ref examples, compact header, add blinking & 6 funny real goat voices",
+      "commit_count": 64,
+      "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)",
       "language": "JavaScript",
       "has_schedule": false,
       "schedule_label": "",
@@ -292,90 +418,6 @@
       "is_subsite": false
     },
     {
-      "id": "gemini-archive",
-      "repo": "gemini-archive",
-      "parent_repo": null,
-      "name": "Gemini 對話紀錄互動式知識庫",
-      "summary": "結合本地 Playwright 增量抓取、雙格式 JSON 相容與隱私過濾機制，每日 21:40 自動同步至 GitHub Pages 的互動式 Gemini 知識檢索庫。",
-      "url": "https://lohastaiwan.github.io/gemini-archive/",
-      "repo_url": "https://github.com/LOHASTAIWAN/gemini-archive",
-      "theme_id": "ai-tools",
-      "theme_label": "AI 實戰與開發工具",
-      "nature_id": "automated-intel",
-      "nature_label": "自動化情報站",
-      "status_id": "automated",
-      "status_label": "每日自動運行",
-      "status_reason": "每日 21:40 自動同步・最後更新 2026-12-30",
-      "created_at": "2026-12-30T03:05:21Z",
-      "created_date": "2026-12-30",
-      "updated_at": "2026-12-30T03:05:50Z",
-      "updated_date": "2026-12-30",
-      "days_since_update": 2,
-      "http_status": 200,
-      "has_hub_return": true,
-      "hub_return_policy": "personal",
-      "html_count": 1,
-      "commit_count": 2,
-      "latest_commit_message": "feat: initial gemini archive",
-      "language": "HTML",
-      "has_schedule": true,
-      "schedule_label": "每日 21:40 自動同步",
-      "schedule_times_taipei": [],
-      "workflows": [],
-      "tags": [
-        "每日自動同步",
-        "Gemini 知識庫",
-        "增量歸檔"
-      ],
-      "subpages": [],
-      "is_subsite": false
-    },
-    {
-      "id": "teen-sexed-ebook",
-      "repo": "teen-sexed-ebook",
-      "parent_repo": null,
-      "name": "青春期談談性｜平板互動電子書與思辨教室",
-      "summary": "涵蓋 2 章 35 單元之平板互動電子書，結合 70 個 Threads 班級即時思辨主題、動態角色與零輪詢雲端同步機制。",
-      "url": "https://lohastaiwan.github.io/teen-sexed-ebook/",
-      "repo_url": "https://github.com/LOHASTAIWAN/teen-sexed-ebook",
-      "theme_id": "counseling-law",
-      "theme_label": "法治、性平與輔導思辨",
-      "nature_id": "interactive-learning",
-      "nature_label": "互動教學與電子書",
-      "status_id": "editing",
-      "status_label": "編修中",
-      "status_reason": "近期持續更新（2026-12-30）・累計 18 次提交",
-      "created_at": "2026-12-19T02:32:24Z",
-      "created_date": "2026-12-19",
-      "updated_at": "2026-12-30T12:49:40Z",
-      "updated_date": "2026-12-30",
-      "days_since_update": 2,
-      "http_status": 200,
-      "has_hub_return": true,
-      "hub_return_policy": "teacher_only",
-      "html_count": 2,
-      "commit_count": 18,
-      "latest_commit_message": "fix(v13.1): hide anime theater links, fix role standee upper-body clipping, and verify all unit Threads default closed",
-      "language": "JavaScript",
-      "has_schedule": false,
-      "schedule_label": "",
-      "schedule_times_taipei": [],
-      "workflows": [],
-      "tags": [
-        "性平教育",
-        "互動電子書",
-        "平板教學"
-      ],
-      "subpages": [
-        {
-          "title": "🎬 青春期小劇場：別再裝沒事了！",
-          "path": "case-anime.html",
-          "url": "https://lohastaiwan.github.io/teen-sexed-ebook/case-anime.html"
-        }
-      ],
-      "is_subsite": false
-    },
-    {
       "id": "cloud-search-quest",
       "repo": "cloud-search-quest",
       "parent_repo": null,
@@ -389,18 +431,18 @@
       "nature_label": "遊戲化闖關",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "近期持續更新（2026-12-30）・累計 42 次提交",
+      "status_reason": "近期持續更新（2027-01-02）・累計 50 次提交",
       "created_at": "2026-11-04T01:04:30Z",
       "created_date": "2026-11-04",
-      "updated_at": "2026-12-30T04:29:58Z",
-      "updated_date": "2026-12-30",
-      "days_since_update": 2,
+      "updated_at": "2027-01-02T03:28:19Z",
+      "updated_date": "2027-01-02",
+      "days_since_update": 0,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "teacher_only",
       "html_count": 3,
-      "commit_count": 42,
-      "latest_commit_message": "fix: v2.2 migrate backend writes to Cloudflare D1 (100k writes/day, zero-lag) with read-only KV history merge to permanently eliminate KV daily limit 500 errors",
+      "commit_count": 50,
+      "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (google_sheets_backend.js)",
       "language": "JavaScript",
       "has_schedule": false,
       "schedule_label": "",
@@ -423,6 +465,88 @@
           "url": "https://lohastaiwan.github.io/cloud-search-quest/sheets-quest.html"
         }
       ],
+      "is_subsite": false
+    },
+    {
+      "id": "gemini-chat-archive",
+      "repo": "gemini-chat-archive",
+      "parent_repo": null,
+      "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+      "summary": "整合前端 AES-256-GCM 加密鎖、依日期時間／來源／專案智慧分類與雙軌排程同步，每日 22:00 自動更新的跨平台對話時間軸。",
+      "url": "https://lohastaiwan.github.io/gemini-chat-archive/",
+      "repo_url": "https://github.com/LOHASTAIWAN/gemini-chat-archive",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "每日 22:00 排程・最後更新 2026-12-31",
+      "created_at": "2026-12-28T06:50:46Z",
+      "created_date": "2026-12-28",
+      "updated_at": "2026-12-31T00:32:06Z",
+      "updated_date": "2026-12-31",
+      "days_since_update": 2,
+      "http_status": 200,
+      "has_hub_return": true,
+      "hub_return_policy": "personal",
+      "html_count": 1,
+      "commit_count": 6,
+      "latest_commit_message": "fix(sync): sync WAL sidecars, add --skip-takeout, surface missing OAuth warnings, and push 2026-12-31 archive (1085 convs)",
+      "language": "Python",
+      "has_schedule": true,
+      "schedule_label": "每日 22:00 排程",
+      "schedule_times_taipei": [
+        "22:00"
+      ],
+      "workflows": [
+        "Daily Gemini Conversation Archive Sync (22:00 Taipei)"
+      ],
+      "tags": [
+        "AES-256 加密鎖",
+        "每日自動同步",
+        "時間軸彙整"
+      ],
+      "subpages": [],
+      "is_subsite": false
+    },
+    {
+      "id": "gemini-archive",
+      "repo": "gemini-archive",
+      "parent_repo": null,
+      "name": "Gemini 對話紀錄互動式知識庫",
+      "summary": "結合本地 Playwright 增量抓取、雙格式 JSON 相容與隱私過濾機制，每日 21:40 自動同步至 GitHub Pages 的互動式 Gemini 知識檢索庫。",
+      "url": "https://lohastaiwan.github.io/gemini-archive/",
+      "repo_url": "https://github.com/LOHASTAIWAN/gemini-archive",
+      "theme_id": "ai-tools",
+      "theme_label": "AI 實戰與開發工具",
+      "nature_id": "automated-intel",
+      "nature_label": "自動化情報站",
+      "status_id": "automated",
+      "status_label": "每日自動運行",
+      "status_reason": "每日 21:40 自動同步・最後更新 2026-12-30",
+      "created_at": "2026-12-30T03:05:21Z",
+      "created_date": "2026-12-30",
+      "updated_at": "2026-12-30T03:05:50Z",
+      "updated_date": "2026-12-30",
+      "days_since_update": 3,
+      "http_status": 200,
+      "has_hub_return": true,
+      "hub_return_policy": "personal",
+      "html_count": 1,
+      "commit_count": 2,
+      "latest_commit_message": "feat: initial gemini archive",
+      "language": "HTML",
+      "has_schedule": true,
+      "schedule_label": "每日 21:40 自動同步",
+      "schedule_times_taipei": [],
+      "workflows": [],
+      "tags": [
+        "每日自動同步",
+        "Gemini 知識庫",
+        "增量歸檔"
+      ],
+      "subpages": [],
       "is_subsite": false
     },
     {
@@ -521,17 +645,17 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "近期持續更新（2026-12-19）・累計 9 次提交",
+      "status_reason": "近期持續更新（2026-12-19）・累計 10 次提交",
       "created_at": "2026-12-19T12:00:00+08:00",
       "created_date": "2026-12-19",
       "updated_at": "2026-12-19T12:00:00+08:00",
       "updated_date": "2026-12-19",
-      "days_since_update": 13,
+      "days_since_update": 14,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "personal",
       "html_count": 1,
-      "commit_count": 9,
+      "commit_count": 10,
       "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）",
       "language": "HTML",
       "has_schedule": false,
@@ -560,17 +684,17 @@
       "nature_label": "互動教學與電子書",
       "status_id": "editing",
       "status_label": "編修中",
-      "status_reason": "近期持續更新（2026-12-19）・累計 9 次提交",
+      "status_reason": "近期持續更新（2026-12-19）・累計 10 次提交",
       "created_at": "2026-12-19T12:00:00+08:00",
       "created_date": "2026-12-19",
       "updated_at": "2026-12-19T12:00:00+08:00",
       "updated_date": "2026-12-19",
-      "days_since_update": 13,
+      "days_since_update": 14,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "personal",
       "html_count": 1,
-      "commit_count": 9,
+      "commit_count": 10,
       "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）",
       "language": "HTML",
       "has_schedule": false,
@@ -584,90 +708,6 @@
       ],
       "subpages": [],
       "is_subsite": true
-    },
-    {
-      "id": "interactive-hub",
-      "repo": "interactive-hub",
-      "parent_repo": null,
-      "name": "互動網頁總站（Interactive Hub）",
-      "summary": "收錄由 Antigravity /網頁 工作流所建立的獨立單頁互動作品收藏站，支援深淺主題與卡片檢索。",
-      "url": "https://lohastaiwan.github.io/interactive-hub/",
-      "repo_url": "https://github.com/LOHASTAIWAN/interactive-hub",
-      "theme_id": "ai-tools",
-      "theme_label": "AI 實戰與開發工具",
-      "nature_id": "infrastructure",
-      "nature_label": "共用平台與基礎設施",
-      "status_id": "editing",
-      "status_label": "編修中",
-      "status_reason": "近期持續更新（2026-12-19）・累計 9 次提交",
-      "created_at": "2026-12-05T05:33:33Z",
-      "created_date": "2026-12-05",
-      "updated_at": "2026-12-19T05:46:12Z",
-      "updated_date": "2026-12-19",
-      "days_since_update": 13,
-      "http_status": 200,
-      "has_hub_return": true,
-      "hub_return_policy": "personal",
-      "html_count": 4,
-      "commit_count": 9,
-      "latest_commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide",
-      "language": "HTML",
-      "has_schedule": false,
-      "schedule_label": "",
-      "schedule_times_taipei": [],
-      "workflows": [],
-      "tags": [
-        "作品子站",
-        "Antigravity /網頁",
-        "共用總站"
-      ],
-      "subpages": [
-        {
-          "title": "互動網頁總站使用指南（範例頁）",
-          "path": "pages/welcome-demo/index.html",
-          "url": "https://lohastaiwan.github.io/interactive-hub/pages/welcome-demo/"
-        }
-      ],
-      "is_subsite": false
-    },
-    {
-      "id": "cyhs-teacher-auth",
-      "repo": "cyhs-teacher-auth",
-      "parent_repo": null,
-      "name": "長億高中國中部｜共用教師驗證中心（SSO）",
-      "summary": "供長億高中國中部所有 GitHub Pages 教學網頁串接的共用教師驗證模組，集中管理 SHA-256 雜湊與跨站單一登入。",
-      "url": "https://lohastaiwan.github.io/cyhs-teacher-auth/",
-      "repo_url": "https://github.com/LOHASTAIWAN/cyhs-teacher-auth",
-      "theme_id": "admission-campus",
-      "theme_label": "升學簡章與校務系統",
-      "nature_id": "infrastructure",
-      "nature_label": "共用平台與基礎設施",
-      "status_id": "completed",
-      "status_label": "已完成",
-      "status_reason": "已穩定上線・累計 2 次提交",
-      "created_at": "2026-12-02T02:14:33Z",
-      "created_date": "2026-12-02",
-      "updated_at": "2026-12-02T02:15:34Z",
-      "updated_date": "2026-12-02",
-      "days_since_update": 30,
-      "http_status": 200,
-      "has_hub_return": true,
-      "hub_return_policy": "teacher_only",
-      "html_count": 1,
-      "commit_count": 2,
-      "latest_commit_message": "feat: publish shared CYHS teacher SHA-256 auth and SSO module",
-      "language": "JavaScript",
-      "has_schedule": false,
-      "schedule_label": "",
-      "schedule_times_taipei": [],
-      "workflows": [],
-      "tags": [
-        "教師驗證",
-        "跨站 SSO",
-        "共用模組"
-      ],
-      "subpages": [],
-      "is_subsite": false
     },
     {
       "id": "github-interactive-guide",
@@ -688,7 +728,7 @@
       "created_date": "2026-11-30",
       "updated_at": "2026-11-30T05:28:51Z",
       "updated_date": "2026-11-30",
-      "days_since_update": 32,
+      "days_since_update": 33,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "personal",
@@ -772,7 +812,7 @@
       "created_date": "2026-11-13",
       "updated_at": "2026-11-13T02:19:30Z",
       "updated_date": "2026-11-13",
-      "days_since_update": 49,
+      "days_since_update": 50,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "teacher_only",
@@ -817,7 +857,7 @@
       "created_date": "2026-11-13",
       "updated_at": "2026-11-13T02:27:32Z",
       "updated_date": "2026-11-13",
-      "days_since_update": 49,
+      "days_since_update": 50,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "teacher_only",
@@ -862,7 +902,7 @@
       "created_date": "2026-10-27",
       "updated_at": "2026-11-07T05:12:17Z",
       "updated_date": "2026-11-07",
-      "days_since_update": 55,
+      "days_since_update": 56,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "teacher_only",
@@ -901,7 +941,7 @@
       "created_date": "2026-10-29",
       "updated_at": "2026-10-29T04:37:47Z",
       "updated_date": "2026-10-29",
-      "days_since_update": 64,
+      "days_since_update": 65,
       "http_status": 200,
       "has_hub_return": true,
       "hub_return_policy": "teacher_only",
@@ -940,8 +980,87 @@
       "reason": "第三方 Fork 專案"
     }
   ],
-  "content_fingerprint": "30658edef7b248f89996a47af3dcf11ebcfecf3dae327ad3ac1dd9d6077b71bd",
+  "content_fingerprint": "babdae425016f569bbca058f6f9cb1b28c88cebbf6f331fd8def5c440e44f0de",
   "recent_syncs": [
+    {
+      "id": "2027-01-02-pm",
+      "date": "2027-01-02",
+      "slot": "pm",
+      "slot_label": "15:30 午後",
+      "synced_at_taipei": "2027-01-02 14:51",
+      "published_sites": 19,
+      "total_html_files": 39,
+      "hub_return_count": 19,
+      "fingerprint": "babdae425016",
+      "changes": {
+        "added": [
+          {
+            "id": "moon-phase-adventure-island",
+            "name": "冒險島月相擬合｜從二維到高維的最適直線 × AI 輔助課程遊戲化設計",
+            "url": "https://lohastaiwan.github.io/moon-phase-adventure-island/"
+          }
+        ],
+        "updated": [
+          {
+            "id": "daily-ai-agent-ideas",
+            "name": "全球每日 AI Agent 實戰點子日報",
+            "updated_date": "2027-01-02",
+            "commit_message": "feat(daily): publish 2027-01-02 15:00-pm global AI Agent 5 cases"
+          },
+          {
+            "id": "teen-sexed-ebook",
+            "name": "青春期談談性｜平板互動電子書與思辨教室",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+          },
+          {
+            "id": "interactive-hub",
+            "name": "互動網頁總站（Interactive Hub）",
+            "updated_date": "2027-01-02",
+            "commit_message": "feat: add interactive iPad Classroom management & 2027 Gemini cost calculator guide"
+          },
+          {
+            "id": "cyhs-teacher-auth",
+            "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (teacher-auth.js)"
+          },
+          {
+            "id": "youth-court-simulator",
+            "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+          },
+          {
+            "id": "cloud-search-quest",
+            "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (google_sheets_backend.js)"
+          },
+          {
+            "id": "interactive-hub--antigravity-guide",
+            "name": "Google Antigravity 終極實戰學院",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub--antigravity-ui-encyclopedia",
+            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          }
+        ],
+        "status_changed": [
+          {
+            "id": "cyhs-teacher-auth",
+            "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+            "from": "已完成",
+            "to": "編修中"
+          }
+        ],
+        "removed": []
+      }
+    },
     {
       "id": "2027-01-02-am",
       "date": "2027-01-02",
@@ -1098,52 +1217,64 @@
     }
   ],
   "daily_report": {
-    "sync_id": "2027-01-02-am",
-    "sync_slot": "am",
-    "sync_slot_label": "08:30 晨間",
-    "synced_at_taipei": "2027-01-02 09:23",
+    "sync_id": "2027-01-02-pm",
+    "sync_slot": "pm",
+    "sync_slot_label": "15:30 午後",
+    "synced_at_taipei": "2027-01-02 14:51",
     "schedule_display": "每日 08:30 晨間 & 15:30 午後（台北時間）",
     "health": {
-      "online": 18,
-      "total": 18,
+      "online": 19,
+      "total": 19,
       "all_ok": true,
-      "total_html_files": 35,
-      "hub_return_count": 18,
+      "total_html_files": 39,
+      "hub_return_count": 19,
       "missing_hub_return": []
     },
     "diff": {
       "has_changes": true,
-      "added": [],
+      "added": [
+        {
+          "id": "moon-phase-adventure-island",
+          "name": "冒險島月相擬合｜從二維到高維的最適直線 × AI 輔助課程遊戲化設計",
+          "url": "https://lohastaiwan.github.io/moon-phase-adventure-island/"
+        }
+      ],
       "updated": [
         {
           "id": "daily-ai-agent-ideas",
           "name": "全球每日 AI Agent 實戰點子日報",
-          "updated_date": "2027-01-01",
-          "commit_message": "feat(daily): publish 2027-01-01 15:00-pm global AI Agent 5 cases"
+          "updated_date": "2027-01-02",
+          "commit_message": "feat(daily): publish 2027-01-02 15:00-pm global AI Agent 5 cases"
         },
         {
-          "id": "gemini-chat-archive",
-          "name": "Gemini & Antigravity 全對話時間軸彙整庫",
-          "updated_date": "2026-12-31",
-          "commit_message": "fix(sync): sync WAL sidecars, add --skip-takeout, surface missing OAuth warnings, and push 2026-12-31 archive (1085 convs)"
+          "id": "teen-sexed-ebook",
+          "name": "青春期談談性｜平板互動電子書與思辨教室",
+          "updated_date": "2027-01-02",
+          "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
         },
         {
-          "id": "gemini-archive",
-          "name": "Gemini 對話紀錄互動式知識庫",
-          "updated_date": "2026-12-30",
-          "commit_message": "feat: initial gemini archive"
+          "id": "interactive-hub",
+          "name": "互動網頁總站（Interactive Hub）",
+          "updated_date": "2027-01-02",
+          "commit_message": "feat: add interactive iPad Classroom management & 2027 Gemini cost calculator guide"
         },
         {
-          "id": "finance-intel-agent",
-          "name": "Buy-Side 財經戰略情報終端",
-          "updated_date": "2026-12-28",
-          "commit_message": "chore: add .gitignore and remove pycache artifacts"
+          "id": "cyhs-teacher-auth",
+          "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+          "updated_date": "2027-01-02",
+          "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (teacher-auth.js)"
         },
         {
-          "id": "us-ig-bond-dashboard",
-          "name": "美國投資級公司債實戰配置儀表板",
-          "updated_date": "2026-12-26",
-          "commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard"
+          "id": "youth-court-simulator",
+          "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+          "updated_date": "2027-01-02",
+          "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+        },
+        {
+          "id": "cloud-search-quest",
+          "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+          "updated_date": "2027-01-02",
+          "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (google_sheets_backend.js)"
         },
         {
           "id": "interactive-hub--antigravity-guide",
@@ -1156,50 +1287,60 @@
           "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
           "updated_date": "2026-12-19",
           "commit_message": "收錄於 interactive-hub（AI 工具教學）"
-        },
-        {
-          "id": "interactive-hub",
-          "name": "互動網頁總站（Interactive Hub）",
-          "updated_date": "2026-12-19",
-          "commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide"
-        },
-        {
-          "id": "github-interactive-guide",
-          "name": "GitHub 完整操作與 Git 實戰互動指南",
-          "updated_date": "2026-11-30",
-          "commit_message": "Add interactive GitHub & Git guide with live publish walkthrough"
-        },
-        {
-          "id": "ai-market-reversal-radar",
-          "name": "AI 市場反轉與結構監控儀表板",
-          "updated_date": "2026-11-30",
-          "commit_message": "Publish AI Market Reversal Radar dashboard (modules 0-6) with GitHub Pages entry"
         }
       ],
-      "status_changed": [],
+      "status_changed": [
+        {
+          "id": "cyhs-teacher-auth",
+          "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+          "from": "已完成",
+          "to": "編修中"
+        }
+      ],
       "removed": []
     },
     "editing_sites": [
       {
-        "id": "youth-court-simulator",
-        "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
-        "url": "https://lohastaiwan.github.io/youth-court-simulator/",
-        "updated_date": "2026-12-31",
-        "latest_commit_message": "fix(whiteboard,newyear): fix garbled JS leak, remove ref examples, compact header, add blinking & 6 funny real goat voices"
+        "id": "moon-phase-adventure-island",
+        "name": "冒險島月相擬合｜從二維到高維的最適直線 × AI 輔助課程遊戲化設計",
+        "url": "https://lohastaiwan.github.io/moon-phase-adventure-island/",
+        "updated_date": "2027-01-02",
+        "latest_commit_message": "feat: publish integrated interactive portal for Moon Phase Fitting Adventure Island workshop"
       },
       {
         "id": "teen-sexed-ebook",
         "name": "青春期談談性｜平板互動電子書與思辨教室",
         "url": "https://lohastaiwan.github.io/teen-sexed-ebook/",
-        "updated_date": "2026-12-30",
-        "latest_commit_message": "fix(v13.1): hide anime theater links, fix role standee upper-body clipping, and verify all unit Threads default closed"
+        "updated_date": "2027-01-02",
+        "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+      },
+      {
+        "id": "interactive-hub",
+        "name": "互動網頁總站（Interactive Hub）",
+        "url": "https://lohastaiwan.github.io/interactive-hub/",
+        "updated_date": "2027-01-02",
+        "latest_commit_message": "feat: add interactive iPad Classroom management & 2027 Gemini cost calculator guide"
+      },
+      {
+        "id": "cyhs-teacher-auth",
+        "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+        "url": "https://lohastaiwan.github.io/cyhs-teacher-auth/",
+        "updated_date": "2027-01-02",
+        "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (teacher-auth.js)"
+      },
+      {
+        "id": "youth-court-simulator",
+        "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
+        "url": "https://lohastaiwan.github.io/youth-court-simulator/",
+        "updated_date": "2027-01-02",
+        "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
       },
       {
         "id": "cloud-search-quest",
         "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
         "url": "https://lohastaiwan.github.io/cloud-search-quest/",
-        "updated_date": "2026-12-30",
-        "latest_commit_message": "fix: v2.2 migrate backend writes to Cloudflare D1 (100k writes/day, zero-lag) with read-only KV history merge to permanently eliminate KV daily limit 500 errors"
+        "updated_date": "2027-01-02",
+        "latest_commit_message": "chore(auth): rotate unified teacher SHA-256 hash (google_sheets_backend.js)"
       },
       {
         "id": "us-ig-bond-dashboard",
@@ -1221,13 +1362,6 @@
         "url": "https://lohastaiwan.github.io/interactive-hub/pages/antigravity-ui-encyclopedia/",
         "updated_date": "2026-12-19",
         "latest_commit_message": "收錄於 interactive-hub（AI 工具教學）"
-      },
-      {
-        "id": "interactive-hub",
-        "name": "互動網頁總站（Interactive Hub）",
-        "url": "https://lohastaiwan.github.io/interactive-hub/",
-        "updated_date": "2026-12-19",
-        "latest_commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide"
       }
     ],
     "automated_sites": [
@@ -1235,7 +1369,7 @@
         "id": "daily-ai-agent-ideas",
         "name": "全球每日 AI Agent 實戰點子日報",
         "url": "https://lohastaiwan.github.io/daily-ai-agent-ideas/",
-        "updated_date": "2027-01-01",
+        "updated_date": "2027-01-02",
         "schedule_label": "每日 08:00 / 15:00 雙時段"
       },
       {
@@ -1260,7 +1394,7 @@
         "schedule_label": "每日 07:30 排程"
       }
     ],
-    "completed_count": 7,
+    "completed_count": 6,
     "issue_url": "https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/issues/1",
     "actions_url": "https://github.com/LOHASTAIWAN/LOHASTAIWAN.github.io/actions"
   }
