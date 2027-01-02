@@ -585,6 +585,10 @@
     const activityMain = site.has_schedule ? site.schedule_label || "每日排程" : `${site.commit_count} 次提交`;
     const activitySub = site.has_schedule ? `累計 ${site.commit_count} 次 · HTTP ${site.http_status}` : `HTTP ${site.http_status}`;
     const hitBadge = hitCount > 0 ? `<span class="sr-hit-badge">命中 ${hitCount} 處內文</span>` : "";
+    const privacyBadge =
+      site.hub_return_policy === "teacher_only"
+        ? `<span class="privacy-chip" title="師生共用網站：未登入教師帳號時完全隱藏「返回作品總覽／搜全網」按鈕，避免個人資訊外洩">限師返回</span>`
+        : "";
 
     return `
       <article class="site-card" data-site-id="${escapeHtml(site.id)}">
@@ -593,8 +597,9 @@
             <span class="status-dot" aria-hidden="true"></span>
             ${escapeHtml(site.status_label)}
           </span>
-          <div style="display:inline-flex;align-items:center;gap:5px;">
+          <div style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">
             ${hitBadge}
+            ${privacyBadge}
             <span class="nature-chip">${escapeHtml(site.nature_label)}</span>
           </div>
         </div>

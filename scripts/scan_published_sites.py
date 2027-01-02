@@ -129,6 +129,18 @@ NATURE_KEYWORDS: list[tuple[str, list[str]]] = [
 IGNORE_HTML_PREFIXES = ("node_modules/", ".git/", "vendor/", "templates/", "test/", "tests/", "__pycache__/")
 IGNORE_SUBPAGE_NAMES = {"index.html", "404.html", "offline.html"}
 
+# Must match the FNV-1a personal allowlist in hub-return.js (Fail-Closed: all other repos default to teacher_only)
+PERSONAL_ONLY_REPOS = {
+    "daily-ai-agent-ideas",
+    "finance-intel-agent",
+    "us-ig-bond-dashboard",
+    "ai-market-reversal-radar",
+    "gemini-archive",
+    "gemini-chat-archive",
+    "interactive-hub",
+    "github-interactive-guide",
+}
+
 
 def resolve_slot(now_tpe: datetime, requested_slot: str = "auto") -> dict[str, str]:
     slot_norm = (requested_slot or "auto").strip().lower()
@@ -556,6 +568,7 @@ def canonical_site_view(site: dict[str, Any]) -> dict[str, Any]:
         "schedule_times_taipei": site.get("schedule_times_taipei", []),
         "workflows": site.get("workflows", []),
         "has_hub_return": bool(site.get("has_hub_return")),
+        "hub_return_policy": site.get("hub_return_policy", "teacher_only"),
         "tags": site.get("tags", []),
         "subpages": site.get("subpages", []),
     }
@@ -808,6 +821,7 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
                                     "days_since_update": sub_days_ago,
                                     "http_status": sub_probe["status"],
                                     "has_hub_return": bool(sub_probe.get("has_hub_return")),
+                                    "hub_return_policy": "personal" if "interactive-hub" in PERSONAL_ONLY_REPOS else "teacher_only",
                                     "html_count": 1,
                                     "commit_count": commit_stats["count"],
                                     "latest_commit_message": f"收錄於 interactive-hub（{page.get('category', '互動網頁')}）",
@@ -849,6 +863,7 @@ def scan_all_sites(owner: str, *, requested_slot: str = "auto") -> dict[str, Any
                 "days_since_update": days_ago,
                 "http_status": probe["status"],
                 "has_hub_return": bool(probe.get("has_hub_return")),
+                "hub_return_policy": "personal" if name in PERSONAL_ONLY_REPOS else "teacher_only",
                 "html_count": max(1, len(html_files)),
                 "commit_count": commit_stats["count"],
                 "latest_commit_message": commit_stats["latest_message"],

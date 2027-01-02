@@ -1,6 +1,84 @@
 {
-  "updated_at_taipei": "2027-01-01 15:21",
+  "updated_at_taipei": "2027-01-02 09:23",
   "entries": [
+    {
+      "id": "2027-01-02-am",
+      "date": "2027-01-02",
+      "slot": "am",
+      "slot_label": "08:30 晨間",
+      "synced_at_taipei": "2027-01-02 09:23",
+      "published_sites": 18,
+      "total_html_files": 35,
+      "hub_return_count": 18,
+      "fingerprint": "30658edef7b2",
+      "changes": {
+        "added": [],
+        "updated": [
+          {
+            "id": "daily-ai-agent-ideas",
+            "name": "全球每日 AI Agent 實戰點子日報",
+            "updated_date": "2027-01-01",
+            "commit_message": "feat(daily): publish 2027-01-01 15:00-pm global AI Agent 5 cases"
+          },
+          {
+            "id": "gemini-chat-archive",
+            "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+            "updated_date": "2026-12-31",
+            "commit_message": "fix(sync): sync WAL sidecars, add --skip-takeout, surface missing OAuth warnings, and push 2026-12-31 archive (1085 convs)"
+          },
+          {
+            "id": "gemini-archive",
+            "name": "Gemini 對話紀錄互動式知識庫",
+            "updated_date": "2026-12-30",
+            "commit_message": "feat: initial gemini archive"
+          },
+          {
+            "id": "finance-intel-agent",
+            "name": "Buy-Side 財經戰略情報終端",
+            "updated_date": "2026-12-28",
+            "commit_message": "chore: add .gitignore and remove pycache artifacts"
+          },
+          {
+            "id": "us-ig-bond-dashboard",
+            "name": "美國投資級公司債實戰配置儀表板",
+            "updated_date": "2026-12-26",
+            "commit_message": "feat: initial US IG Bond 30K allocation and stress test dashboard"
+          },
+          {
+            "id": "interactive-hub--antigravity-guide",
+            "name": "Google Antigravity 終極實戰學院",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub--antigravity-ui-encyclopedia",
+            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
+            "updated_date": "2026-12-19",
+            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+          },
+          {
+            "id": "interactive-hub",
+            "name": "互動網頁總站（Interactive Hub）",
+            "updated_date": "2026-12-19",
+            "commit_message": "refactor(ui-encyclopedia): rebuild as ultra-clean minimalist 8-spot guide"
+          },
+          {
+            "id": "github-interactive-guide",
+            "name": "GitHub 完整操作與 Git 實戰互動指南",
+            "updated_date": "2026-11-30",
+            "commit_message": "Add interactive GitHub & Git guide with live publish walkthrough"
+          },
+          {
+            "id": "ai-market-reversal-radar",
+            "name": "AI 市場反轉與結構監控儀表板",
+            "updated_date": "2026-11-30",
+            "commit_message": "Publish AI Market Reversal Radar dashboard (modules 0-6) with GitHub Pages entry"
+          }
+        ],
+        "status_changed": [],
+        "removed": []
+      }
+    },
     {
       "id": "2027-01-01-pm",
       "date": "2027-01-01",

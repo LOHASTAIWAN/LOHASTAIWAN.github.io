@@ -1054,6 +1054,15 @@ a {
   border-radius: var(--radius-sm);
 }
 
+.privacy-chip {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--completed-fg);
+  background: var(--completed-bg);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+}
+
 .card-title-block {
   display: flex;
   flex-direction: column;

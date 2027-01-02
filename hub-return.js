@@ -3,8 +3,34 @@
 
   const HUB_URL = "https://lohastaiwan.github.io/";
   const DISMISS_KEY = "lohas_hub_return_dismissed_v1";
+  const CYHS_SSO_KEY = "cyhs_teacher_sso_v1";
+  const CYHS_TEACHER_HASH = "4cfd9d60e534cc2e69b0c245";
+  const SHEETMASTER_TEACHER_KEY = "SHEETMASTER_TEACHER_AUTH_V1";
 
-  let currentRepo = "";
+  // One-way FNV-1a hashes of personal-only repos (no plaintext personal repo names exposed).
+  // Fail-closed by default: any classroom/shared/campus or unlisted repo REQUIRES verified teacher login.
+  const PERSONAL_REPO_HASHES = new Set([
+    "4b4a9a26",
+    "863e7a8c",
+    "1ab2aa43",
+    "4fdfb4fa",
+    "fe010911",
+    "fe3cdcfc",
+    "99aaff99",
+    "951ef88a",
+  ]);
+
+  function fnv1a(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, "0");
+  }
+
+  let repoSlug = "";
+  let currentScope = "";
   try {
     const loc = window.location;
     if (
@@ -14,25 +40,109 @@
       return;
     }
     if (window.self !== window.top) return;
-    if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
     const segs = loc.pathname.split("/").filter(Boolean);
     if (segs.length >= 1) {
-      if (segs[0] === "interactive-hub" && segs[1] === "pages" && segs[2]) {
-        currentRepo = `interactive-hub--${segs[2]}`;
+      repoSlug = segs[0].toLowerCase();
+      if (repoSlug === "interactive-hub" && segs[1] === "pages" && segs[2]) {
+        currentScope = `interactive-hub--${segs[2]}`;
       } else {
-        currentRepo = segs[0];
+        currentScope = segs[0];
       }
+    }
+  } catch (e) {
+    return;
+  }
+
+  // Allow script attribute override: data-hub-gate="teacher" forces teacher auth on any page
+  let forceTeacherGate = false;
+  try {
+    const cs = document.currentScript;
+    if (cs && cs.getAttribute("data-hub-gate") === "teacher") {
+      forceTeacherGate = true;
     }
   } catch (e) {}
 
+  const isPersonalSite = !forceTeacherGate && Boolean(repoSlug) && PERSONAL_REPO_HASHES.has(fnv1a(repoSlug));
+  const requireTeacherAuth = !isPersonalSite;
+
+  function isDismissed() {
+    try {
+      return sessionStorage.getItem(DISMISS_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hasValidCyhsTeacherSso() {
+    try {
+      if (
+        window.CYHS_TEACHER_AUTH &&
+        typeof window.CYHS_TEACHER_AUTH.isLoggedIn === "function" &&
+        window.CYHS_TEACHER_AUTH.isLoggedIn() === true
+      ) {
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const raw = localStorage.getItem(CYHS_SSO_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return Boolean(parsed && parsed.role === "teacher" && parsed.hash === CYHS_TEACHER_HASH);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hasClassroomLocalTeacherAuth() {
+    if (repoSlug !== "cloud-search-quest") return false;
+    // SheetMaster (cloud-search-quest/sheets-quest.html) teacher session
+    try {
+      if (sessionStorage.getItem(SHEETMASTER_TEACHER_KEY) === "1") {
+        return true;
+      }
+    } catch (e) {}
+    // CyberCloud (cloud-search-quest/index.html) active teacher admin screen
+    try {
+      const adminEl = document.getElementById("adminScreen");
+      if (adminEl && !adminEl.classList.contains("hidden")) {
+        const cs = window.getComputedStyle(adminEl);
+        if (cs && cs.display !== "none" && cs.visibility !== "hidden") {
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function isTeacherAuthenticated() {
+    return hasValidCyhsTeacherSso() || hasClassroomLocalTeacherAuth();
+  }
+
+  function shouldShowWidget() {
+    if (isDismissed()) return false;
+    if (!requireTeacherAuth) return true;
+    return isTeacherAuthenticated();
+  }
+
+  function unmount() {
+    const existing = document.getElementById("lohas-hub-return-host");
+    if (existing) existing.remove();
+  }
+
   function mount() {
     if (document.getElementById("lohas-hub-return-host")) return;
+    if (!document.body && !document.documentElement) return;
 
     const host = document.createElement("div");
     host.id = "lohas-hub-return-host";
     host.setAttribute("data-lohas-hub-return", "1");
+    host.setAttribute("data-auth-mode", requireTeacherAuth ? "teacher-only" : "personal");
     host.style.cssText =
       "position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147483640;pointer-events:auto;";
+
+    const linkTitle = requireTeacherAuth
+      ? "教師已登入・回到 LOHASTAIWAN 作品總覽首頁"
+      : "回到 LOHASTAIWAN 數位作品與公開網頁總覽";
 
     const shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = `
@@ -193,13 +303,13 @@
         <form class="search-pop" id="hub-search-pop" role="search" aria-label="全網與本站關鍵字搜尋">
           <select class="scope-sel" id="hub-scope" aria-label="搜尋範圍">
             <option value="all">搜全網</option>
-            ${currentRepo ? `<option value="${currentRepo}">搜本站</option>` : ""}
+            ${currentScope ? `<option value="${currentScope}">搜本站</option>` : ""}
           </select>
           <input class="q-input" id="hub-q" type="text" placeholder="輸入關鍵字…" autocomplete="off" />
           <button type="submit" class="q-go">搜尋</button>
         </form>
         <div class="pill" role="navigation" aria-label="返回 LOHASTAIWAN 整合首頁">
-          <a class="link" href="${HUB_URL}" title="回到 LOHASTAIWAN 數位作品與公開網頁總覽">
+          <a class="link" href="${HUB_URL}" title="${linkTitle}">
             <span class="diamond" aria-hidden="true"></span>
             <span class="arrow" aria-hidden="true">&larr;</span>
             <span>作品總覽</span>
@@ -235,15 +345,36 @@
       try {
         sessionStorage.setItem(DISMISS_KEY, "1");
       } catch (e) {}
-      host.remove();
+      unmount();
     });
 
     (document.body || document.documentElement).appendChild(host);
   }
 
+  function syncVisibility() {
+    if (shouldShowWidget()) {
+      mount();
+    } else {
+      unmount();
+    }
+  }
+
+  function init() {
+    syncVisibility();
+    if (requireTeacherAuth) {
+      // React immediately when teacher logs in or logs out in this tab or another tab
+      window.addEventListener("storage", (e) => {
+        if (!e.key || e.key === CYHS_SSO_KEY || e.key === SHEETMASTER_TEACHER_KEY) {
+          syncVisibility();
+        }
+      });
+      setInterval(syncVisibility, 800);
+    }
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount, { once: true });
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
-    mount();
+    init();
   }
 })();
