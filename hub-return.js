@@ -5,7 +5,7 @@
   const TEACHER_AUTH_SRC = "https://lohastaiwan.github.io/cyhs-teacher-auth/teacher-auth.js";
   const DISMISS_KEY = "lohas_hub_return_dismissed_v1";
   const CYHS_SSO_KEY = "cyhs_teacher_sso_v1";
-  const FALLBACK_TEACHER_HASH = "d5c5cc4f727653784c15deb9";
+  const FALLBACK_TEACHER_HASH = "68719f6b1e6927d069e68a7b";
 
   // One-way FNV-1a hashes of personal-only repos (no plaintext personal repo names exposed).
   // Fail-closed by default: any classroom/shared/campus or unlisted repo REQUIRES verified teacher login.
