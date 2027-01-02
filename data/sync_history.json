@@ -1,78 +1,114 @@
 {
-  "updated_at_taipei": "2027-01-02 14:51",
+  "updated_at_taipei": "2027-01-02 22:45",
   "entries": [
     {
       "id": "2027-01-02-pm",
       "date": "2027-01-02",
       "slot": "pm",
       "slot_label": "15:30 午後",
-      "synced_at_taipei": "2027-01-02 14:51",
+      "synced_at_taipei": "2027-01-02 22:45",
       "published_sites": 19,
       "total_html_files": 39,
       "hub_return_count": 19,
-      "fingerprint": "babdae425016",
+      "fingerprint": "aabdb4b7bbec",
       "changes": {
-        "added": [
-          {
-            "id": "moon-phase-adventure-island",
-            "name": "冒險島月相擬合｜從二維到高維的最適直線 × AI 輔助課程遊戲化設計",
-            "url": "https://lohastaiwan.github.io/moon-phase-adventure-island/"
-          }
-        ],
+        "added": [],
         "updated": [
+          {
+            "id": "gemini-archive",
+            "name": "Gemini 智庫電子書｜AI 知識煉金歸檔",
+            "updated_date": "2027-01-02",
+            "commit_message": "feat(gas): add native GAS repository_dispatch payload ingestion & mirror dual-repo 07:40 Code.gs"
+          },
           {
             "id": "daily-ai-agent-ideas",
             "name": "全球每日 AI Agent 實戰點子日報",
             "updated_date": "2027-01-02",
-            "commit_message": "feat(daily): publish 2027-01-02 15:00-pm global AI Agent 5 cases"
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
+          },
+          {
+            "id": "gemini-chat-archive",
+            "name": "Gemini & Antigravity 全對話時間軸彙整庫",
+            "updated_date": "2027-01-02",
+            "commit_message": "feat(alchemy): add enrich_knowledge.py (gemini-3.5-flash-lite + atomic checkpoint), hardcover ebook reader (sepia/light/dark + 3-tier font + Mermaid), and enrich latest 15 of 1,085 conversations"
+          },
+          {
+            "id": "finance-intel-agent",
+            "name": "Buy-Side 財經戰略情報終端",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
+          },
+          {
+            "id": "us-ig-bond-dashboard",
+            "name": "美國投資級公司債實戰配置儀表板",
+            "updated_date": "2027-01-02",
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
           },
           {
             "id": "teen-sexed-ebook",
             "name": "青春期談談性｜平板互動電子書與思辨教室",
             "updated_date": "2027-01-02",
-            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
           },
           {
             "id": "interactive-hub",
             "name": "互動網頁總站（Interactive Hub）",
             "updated_date": "2027-01-02",
-            "commit_message": "feat: add interactive iPad Classroom management & 2027 Gemini cost calculator guide"
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
           },
           {
             "id": "cyhs-teacher-auth",
             "name": "長億高中國中部｜共用教師驗證中心（SSO）",
             "updated_date": "2027-01-02",
-            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (teacher-auth.js)"
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
           },
           {
             "id": "youth-court-simulator",
             "name": "青少年法治教育與個人法律界限｜我們與惡的距離",
             "updated_date": "2027-01-02",
-            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (students-auth.js)"
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
           },
           {
-            "id": "cloud-search-quest",
-            "name": "CyberCloud 雲端神偷特工隊｜資訊科技互動闖關",
+            "id": "github-interactive-guide",
+            "name": "GitHub 完整操作與 Git 實戰互動指南",
             "updated_date": "2027-01-02",
-            "commit_message": "chore(auth): rotate unified teacher SHA-256 hash (google_sheets_backend.js)"
-          },
-          {
-            "id": "interactive-hub--antigravity-guide",
-            "name": "Google Antigravity 終極實戰學院",
-            "updated_date": "2026-12-19",
-            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
-          },
-          {
-            "id": "interactive-hub--antigravity-ui-encyclopedia",
-            "name": "3 分鐘輕鬆用懂 Antigravity｜極簡擬真操作指南",
-            "updated_date": "2026-12-19",
-            "commit_message": "收錄於 interactive-hub（AI 工具教學）"
+            "commit_message": "chore(rules): add always-on GEMINI.md enforcing Global Rules 0-6"
           }
         ],
         "status_changed": [
           {
-            "id": "cyhs-teacher-auth",
-            "name": "長億高中國中部｜共用教師驗證中心（SSO）",
+            "id": "github-interactive-guide",
+            "name": "GitHub 完整操作與 Git 實戰互動指南",
+            "from": "已完成",
+            "to": "編修中"
+          },
+          {
+            "id": "ai-market-reversal-radar",
+            "name": "AI 市場反轉與結構監控儀表板",
+            "from": "已完成",
+            "to": "編修中"
+          },
+          {
+            "id": "counseling-boundary-sim",
+            "name": "心界線練習室｜人際界線與同儕衝突模擬",
+            "from": "已完成",
+            "to": "編修中"
+          },
+          {
+            "id": "chotou-psp-115",
+            "name": "115 學年度中投區實用技能學程招生簡章 DocuSheet",
+            "from": "已完成",
+            "to": "編修中"
+          },
+          {
+            "id": "chrome-tech-agent-game",
+            "name": "Chrome 瀏覽器與雲端科技特務｜20 關極限闖關",
+            "from": "已完成",
+            "to": "編修中"
+          },
+          {
+            "id": "chotou-admission-simulator",
+            "name": "116 學年度中投區免試入學｜超額比序模擬平台",
             "from": "已完成",
             "to": "編修中"
           }
